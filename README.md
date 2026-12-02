@@ -1,6 +1,6 @@
 # Duplicity2.0
 
-Duplicity2.0 is a gaming and coding platform inspired by [Surd](https://github.com/playsurd/surd-web). I would like to extend my thanks to the original developers, as this project utilizes a bit of their code as a foundational base. My goal with this project is to create a robust and fun gaming platform for me and my fellow students, with the intention of significantly expanding and customizing the platform over time. The Creation of Duplicity2.0 was sparked because some of you don't get that when I don't give something to someone that is not a queue to give it to them when you think I'm not watching.
+Duplicity2.0 is a gaming and coding platform inspired by [Surd](https://github.com/playsurd/surd-web). I would like to extend my thanks to the original developers, as this project utilizes a bit of their code as a foundational base. My goal with this project is to create a robust and fun gaming platform for me and my fellow game enthusiasts in a time where getting such things can be dificult, with the intention of significantly expanding and customizing the platform over time. The Creation of Duplicity2.0 was sparked because some of you don't get that when I don't give something to someone that is not a queue to give it to them when you think I'm not watching.
 
 ## Update Log
 
@@ -29,5 +29,5 @@ Duplicity2.0 is a gaming and coding platform inspired by [Surd](https://github.c
 - Added terms of service
 **November 18, 2026**
 - Fixed sandstorm
-- Added MUCH needed updates to the soundboard to remove some bad stuff like slurs
+- Added MUCH needed updates to the soundboard to remove some bad stuff like slurs and nsfw content
 
