@@ -3,6 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <script>document.documentElement.classList.add("locked");</script>
+  <script>
+// Small safety helpers used by the panic key, tab cloak, backup restore and save messages.
+var DupSafe = (function () {
+  var DEFAULT_PANIC = "https://classroom.google.com";
+  // Only plain web addresses are allowed (no javascript:, data:, blob:, file: ...). "example.com" becomes https://example.com
+  function httpUrl(u) {
+    var s = String(u == null ? "" : u).trim();
+    if (!s) return null;
+    if (!/^[a-z][a-z0-9+.\-]*:/i.test(s)) s = "https://" + s;
+    try { var x = new URL(s); return (x.protocol === "http:" || x.protocol === "https:") ? x.href : null; } catch (e) { return null; }
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function panicUrl() {
+    var v = null; try { v = localStorage.getItem("duplicity_panic_url"); } catch (e) {}
+    return (v && httpUrl(v)) || DEFAULT_PANIC;
+  }
+  // Backup restore: returns the value to store, or null to skip it
+  function cleanImport(k, v) {
+    if (typeof v !== "string" || v.length > 2 * 1024 * 1024) return null;
+    if (k === "duplicity_panic_url") return v === "" ? "" : httpUrl(v);
+    if (k === "duplicity_panic_key") return v.length <= 20 ? v : null;
+    if (k === "duplicity_cloak_title") return v.length <= 120 ? v : null;
+    if (k === "duplicity_cloak_icon") return (v === "" || /^https?:\/\//i.test(v) || /^data:image\/(png|jpeg|gif|webp|x-icon|svg\+xml)[;,]/i.test(v)) ? v : null;
+    return v;
+  }
+  return { httpUrl: httpUrl, esc: esc, panicUrl: panicUrl, cleanImport: cleanImport };
+})();
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#16181d" />
@@ -1222,7 +1252,7 @@
             if (token === launchToken) setPlayerLoading(true, "fetching " + s.split("/").pop());
             return fetch(raw).then(function(rr) { return rr.ok ? rr.text() : Promise.reject(); })
               .then(function(txt) {
-                const safe = txt.split("<\/script").join("<\\/script");
+                const safe = txt.replace(/<\/(script)/gi, "<\\/$1").replace(/<!-{2}/g, "<\\!--");
                 const esc = s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
                 const rx = new RegExp('<script\\b[^>]*\\bsrc="' + esc + '"[^>]*>\\s*<\\/script>', "i");
                 if (rx.test(out)) out = out.replace(rx, function() { return "<script>" + safe + "</" + "script>"; });
@@ -1290,12 +1320,13 @@
 
     // Game saves: runtime asks the portal to store progress in this browser.
     function saveKey(game) { return "duplicity.save." + String(game || "").slice(0, 80); }
-    function handleSave(d, source) {
-      if (!d.game) return;
+    function handleSave(d, source, origin) {
+      if (!d.game || typeof d.game !== "string") return;
+      const target = origin && origin !== "null" ? origin : "*";
       if (d.op === "load") {
         let data = {};
         try { data = JSON.parse(localStorage.getItem(saveKey(d.game)) || "{}") || {}; } catch (e) { data = {}; }
-        try { source.postMessage({ __surdsave: 1, op: "loaded", game: d.game, data: data }, "*"); } catch (e) {}
+        try { source.postMessage({ __surdsave: 1, op: "loaded", game: d.game, data: data }, target); } catch (e) {}
         return;
       }
       if (d.op === "save") {
@@ -1309,10 +1340,10 @@
     window.addEventListener("message", function(e) {
       const d = e && e.data;
       if (!d || typeof d !== "object") return;
-      if (d.__surdsave) handleSave(d, e.source || window);
+      if (d.__surdsave) { const gf = document.getElementById("gameFrame"); if (gf && e.source && e.source === gf.contentWindow) handleSave(d, e.source, e.origin); }
       if (d.__surdpanic && !("key" in d)) {
         const fr = document.getElementById("gameFrame");
-        if (fr && e.source === fr.contentWindow) location.replace(localStorage.getItem("duplicity_panic_url") || "https://classroom.google.com");
+        if (fr && e.source === fr.contentWindow) location.replace(DupSafe.panicUrl());
       }
     });
 
@@ -1393,9 +1424,9 @@
     function buildCloakWrapperHtml() {
       return [
         "<!DOCTYPE html><html><head><title>",
-        document.title,
+        DupSafe.esc(document.title),
         "</title><style>body,html{margin:0;height:100%;overflow:hidden}iframe{width:100%;height:100%;border:none}</style></head><body><iframe src='",
-        location.href,
+        DupSafe.esc(location.href),
         "'></iframe></body></html>"
       ].join("");
     }
@@ -1413,14 +1444,17 @@
     };
 
     document.getElementById("savePanicBtn").onclick = function() {
-      localStorage.setItem("duplicity_panic_key", document.getElementById("panicKey").value.trim());
-      localStorage.setItem("duplicity_panic_url", document.getElementById("panicUrl").value.trim());
+      const pu = document.getElementById("panicUrl").value.trim();
+      const okUrl = pu === "" ? "" : DupSafe.httpUrl(pu);
+      if (okUrl === null) { alert("That panic address isn't valid. Use a normal web address like https://classroom.google.com"); return; }
+      localStorage.setItem("duplicity_panic_key", document.getElementById("panicKey").value.trim().slice(0, 20));
+      localStorage.setItem("duplicity_panic_url", okUrl);
       alert("Panic key saved.");
     };
 
     window.addEventListener("keydown", function(e) {
       const pKey = localStorage.getItem("duplicity_panic_key");
-      const pUrl = localStorage.getItem("duplicity_panic_url") || "https://classroom.google.com";
+      const pUrl = DupSafe.panicUrl();
       if (pKey && e.key === pKey) {
         location.replace(pUrl);
       }
@@ -1524,10 +1558,10 @@
       rd.onload = function() {
         var j; try { j = JSON.parse(rd.result); } catch (e) { bmsg("That isn't a valid backup file."); return; }
         if (!j || j.app !== "duplicity-backup" || !j.data || typeof j.data !== "object") { bmsg("That isn't a Duplicity backup."); return; }
-        var keys = Object.keys(j.data).filter(function(k) { return /^duplicity/i.test(k) && k.indexOf("duplicity_pc_") !== 0 && typeof j.data[k] === "string"; });
+        var keys = Object.keys(j.data).filter(function(k) { return /^duplicity/i.test(k) && k.indexOf("duplicity_pc_") !== 0 && DupSafe.cleanImport(k, j.data[k]) !== null; });
         if (!keys.length) { bmsg("That backup is empty."); return; }
         if (!window.confirm("Restore " + keys.length + " items from this backup? Matching items on this device will be overwritten.")) return;
-        try { keys.forEach(function(k) { localStorage.setItem(k, j.data[k]); }); } catch (e) { bmsg("Not enough browser storage to restore everything."); return; }
+        try { keys.forEach(function(k) { localStorage.setItem(k, DupSafe.cleanImport(k, j.data[k])); }); } catch (e) { bmsg("Not enough browser storage to restore everything."); return; }
         location.reload();
       };
       rd.onerror = function() { bmsg("Could not read that file."); };
@@ -3138,6 +3172,39 @@
     if (host.parentNode) host.parentNode.removeChild(host);
   }
 
+  // The reveal: a sword is driven through an anvil (same artwork as the standalone logo, minus the idle extras)
+  function anvilSvg() { return `<svg viewBox="-175 -135 300 260">
+    <defs>
+      <linearGradient id="anv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d576d"/><stop offset="1" stop-color="#171b24"/></linearGradient>
+      <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".55" stop-color="#b6c6dc"/><stop offset="1" stop-color="#6d819c"/></linearGradient>
+      <linearGradient id="guard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9db1cc"/><stop offset="1" stop-color="#37465f"/></linearGradient>
+      <radialGradient id="flash"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb35c" stop-opacity=".6"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient>
+      <clipPath id="above"><rect x="-300" y="-400" width="600" height="372.5"/></clipPath>
+      <g id="sword">
+        <path d="M0,0L-6,-26L-6.5,-135L6.5,-135L6,-26Z" fill="url(#steel)"/>
+        <path d="M0,-30V-125" stroke="#6c8099" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+        <path id="edge" d="M0,0L-6,-26L-6.5,-135M0,0L6,-26L6.5,-135" fill="none" stroke="#00e5ff" stroke-width="1.2" stroke-linejoin="round"/>
+        <g transform="translate(0,70)"><path d="M-25,-212C-17,-205 -8,-207 0,-207C8,-207 17,-205 25,-212L25,-222C17,-217 8,-219 0,-219C-8,-219 -17,-217 -25,-222Z" fill="url(#guard)" stroke="#d6e8ff" stroke-width=".9" stroke-linejoin="round"/>
+        <rect x="-4.5" y="-256" width="9" height="36" rx="2" fill="#2a3d66" stroke="#5b7fc4" stroke-width=".8"/>
+        <path d="M-4.5,-224L4.5,-230M-4.5,-231L4.5,-237M-4.5,-238L4.5,-244M-4.5,-245L4.5,-251" stroke="#5b7fc4" stroke-width="1.3"/>
+        <circle cy="-264" r="9.5" fill="url(#steel)" stroke="#d6e8ff" stroke-width=".9"/></g>
+      </g>
+    </defs>
+    <g id="scene">
+      <use href="#sword" id="swordBack" transform="translate(8,-150)"/>
+      <path d="M-128,-4C-108,-8 -88,-22 -64,-22L80,-22L80,-6L62,-6C60,10 52,20 44,26L44,36L70,46L70,64L-70,64L-70,46L-44,36L-44,26C-52,20 -60,10 -62,2C-86,2 -110,2 -128,-4Z" fill="url(#anv)" stroke="#8a97b3" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M-60,-22L80,-22L72,-33L-52,-33Z" fill="#7a86a2" stroke="#b7c4de" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M-128,-4C-108,-8 -88,-22 -64,-22" fill="none" stroke="#b7c4de" stroke-width="1.2" opacity=".6"/>
+      <path d="M-44,30L44,30M-70,50L70,50" stroke="#0d1017" stroke-width="1" opacity=".5"/>
+      <path id="cracks" d="M8,-28L-16,-24.5M8,-28L34,-26M8,-28L2,-23.5M8,-28L52,-30" fill="none" stroke="#0a0c10" stroke-width="1.1" stroke-linecap="round" opacity="0"/>
+      <ellipse id="slot" cx="8" cy="-27.5" rx="11" ry="3.4" fill="#07080b" stroke="#ff9a3c" stroke-width="1.2" stroke-opacity="0"/>
+      <g clip-path="url(#above)"><use href="#sword" id="swordFront" transform="translate(8,-150)"/></g>
+    </g>
+    <circle id="flashC" cx="8" cy="-28" r="46" fill="url(#flash)" opacity="0"/>
+    <ellipse id="ring" cx="8" cy="-28" rx="6" ry="2" fill="none" stroke="#00e5ff" stroke-width="2" opacity="0"/>
+    <g id="fx"></g>
+  </svg>`; }
+
   function build(host) {
     setIdentity(true);
     var sh = host.attachShadow({ mode: "open" });
@@ -3187,8 +3254,7 @@
       ".veil{position:fixed;inset:0;visibility:hidden;display:flex;align-items:center;justify-content:center;background:#16181d;--r:0px;--x:50%;--y:50%;" +
         "-webkit-mask-image:radial-gradient(circle at var(--x) var(--y),#000 calc(var(--r) - 48px),transparent var(--r));" +
         "mask-image:radial-gradient(circle at var(--x) var(--y),#000 calc(var(--r) - 48px),transparent var(--r))}" +
-      ".veil p{opacity:0;transition:opacity .4s ease;max-width:24ch;padding:0 24px;text-align:center;text-wrap:balance;color:#e6f1ff;font:italic 1.45rem/1.45 Georgia,'Times New Roman',serif}" +
-      ".veil.say p{opacity:1}" +
+      ".veil svg{width:min(74vw,330px);height:auto;overflow:visible;filter:drop-shadow(0 0 14px rgba(0,229,255,.22))}" +
       ".gone{opacity:0;transition:opacity .45s ease}" +
       "</style>" +
       '<div class="shell" id="shell">' +
@@ -3200,7 +3266,7 @@
           "</div>" +
           '<div class="pad">' + keysHtml + "</div>" +
         "</div>" +
-        '<div class="veil" id="veil" aria-hidden="true"><p>Welcome To Duplicity</p></div>' +
+        '<div class="veil" id="veil" aria-hidden="true">' + anvilSvg() + "</div>" +
       "</div>";
 
     var $ = function (id) { return sh.getElementById(id); };
@@ -3369,6 +3435,65 @@
       if (matches(v)) { trap.value = ""; trap.blur(); unlock(); }
     });
 
+    // ---------- the strike ----------
+    function playAnvil() {
+      var NS = "http://www.w3.org/2000/svg", CX = 8, CY = -28, T0 = .15, DROP = .3, C = T0 + DROP, PUSH = .24, END_Y = 101, GRAV = 520;
+      var COLORS = ["#ffffff", "#ffe2a0", "#ffb35c", "#ff8a3d"], fx = $("fx"), sparks = [], i;
+      for (i = 0; i < 52; i++) {
+        var ln = document.createElementNS(NS, "line");
+        ln.setAttribute("stroke-width", "1.6"); ln.setAttribute("stroke-linecap", "round"); ln.setAttribute("opacity", "0");
+        fx.appendChild(ln); sparks.push({ el: ln, on: false });
+      }
+      function eOut(x) { return 1 - Math.pow(1 - x, 3); }
+      function swordY(t) {
+        if (t < T0) return -150;
+        if (t < C) { var q = (t - T0) / DROP; return -150 + 123 * q * q; }
+        if (t < C + PUSH) return -27 + (END_Y + 27) * eOut((t - C) / PUSH);
+        return END_Y;
+      }
+      function burst(t, x, y, n, a0, a1, vmin, vmax) {
+        for (var k = 0, made = 0; k < sparks.length && made < n; k++) {
+          var s = sparks[k]; if (s.on) continue;
+          var a = a0 + Math.random() * (a1 - a0), v = vmin + Math.random() * (vmax - vmin);
+          s.on = true; s.born = t; s.x = x; s.y = y; s.vx = Math.cos(a) * v; s.vy = Math.sin(a) * v; s.life = .45 + Math.random() * .6;
+          s.el.setAttribute("stroke", COLORS[(Math.random() * COLORS.length) | 0]); made++;
+        }
+      }
+      var t0 = null, done = false, top = false, bottom = false;
+      setTimeout(function () { done = true; }, 1700);
+      (function frame(now) {
+        if (done) return;
+        if (t0 === null) t0 = now;
+        var t = (now - t0) / 1000, ty = swordY(t), tt = Math.max(0, t - C), hit = t >= C;
+        if (hit && !top) { top = true; burst(t, CX, CY, 34, -Math.PI + .25, -.25, 120, 330); }
+        if (ty > 64 && !bottom) { bottom = true; burst(t, CX, 64, 16, .35, Math.PI - .35, 60, 190); }
+
+        var decay = Math.exp(-tt * 9), dx = Math.sin(tt * 85) * 4.2 * decay, dy = Math.sin(tt * 60) * 2.6 * decay, sq = 1 - (hit ? .03 * decay : 0);
+        $("scene").setAttribute("transform", "translate(" + dx.toFixed(2) + "," + dy.toFixed(2) + ") translate(0,64) scale(1," + sq.toFixed(3) + ") translate(0,-64)");
+        var tr = "translate(" + CX + "," + ty.toFixed(1) + ")";
+        $("swordBack").setAttribute("transform", tr); $("swordFront").setAttribute("transform", tr);
+        $("edge").setAttribute("opacity", hit ? (.5 + .1 * Math.sin(t * 6)).toFixed(2) : (.25 + .75 * Math.min(1, t / C)).toFixed(2));
+
+        var rp = Math.min(1, tt / .7), ring = $("ring");
+        $("flashC").setAttribute("opacity", hit ? (Math.exp(-tt * 7) * .95).toFixed(2) : 0);
+        ring.setAttribute("rx", (6 + 100 * eOut(rp)).toFixed(1)); ring.setAttribute("ry", ((6 + 100 * eOut(rp)) * .3).toFixed(1));
+        ring.setAttribute("opacity", hit && rp < 1 ? (1 - rp).toFixed(2) : 0);
+        $("slot").setAttribute("stroke-opacity", hit ? (.3 + .7 * Math.exp(-tt * 2.2)).toFixed(2) : 0);
+        $("cracks").setAttribute("opacity", hit ? Math.min(.85, tt * 5).toFixed(2) : 0);
+
+        for (var k = 0; k < sparks.length; k++) {
+          var s = sparks[k]; if (!s.on) continue;
+          var age = t - s.born;
+          if (age > s.life) { s.on = false; s.el.setAttribute("opacity", 0); continue; }
+          var x = s.x + s.vx * age, y = s.y + s.vy * age + .5 * GRAV * age * age, vy = s.vy + GRAV * age;
+          s.el.setAttribute("x1", x.toFixed(1)); s.el.setAttribute("y1", y.toFixed(1));
+          s.el.setAttribute("x2", (x - s.vx * .03).toFixed(1)); s.el.setAttribute("y2", (y - vy * .03).toFixed(1));
+          s.el.setAttribute("opacity", (1 - age / s.life).toFixed(2));
+        }
+        requestAnimationFrame(frame);
+      })(performance.now());
+    }
+
     // ---------- the reveal ----------
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -3401,8 +3526,8 @@
         var p = Math.min(1, (ts - t0) / DUR), eased = 1 - Math.pow(1 - p, 3);
         veil.style.setProperty("--r", (eased * max) + "px");
         if (p < 1) return requestAnimationFrame(step);
-        veil.classList.add("say");
-        setTimeout(finish, 850);
+        playAnvil();
+        setTimeout(finish, 1450);
       })(performance.now());
     }
   }
