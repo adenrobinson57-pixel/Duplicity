@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <script>document.documentElement.classList.add("locked");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#16181d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
-  <title>Duplicity</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2210%22%20fill=%22%2310131a%22/%3E%3Cg%20transform=%22translate%285%205%29%20scale%28.8%29%22%3E%3Cpath%20d=%22M8%2044C3%2038%203%2028%209%2023C8%2028%2011%2030%2013%2027C11%2020%2014%2014%2015%209C18%2013%2020%2015%2021%2019C20%2012%2021%206%2025%202C26%209%2030%2012%2031%2018C33%2014%2033%2011%2034%206C38%2011%2041%2016%2040%2024C44%2028%2044%2038%2039%2044C34%2047%2014%2047%208%2044Z%22%20fill=%22%231346d8%22/%3E%3Cpath%20d=%22M12%2043C8%2037%209%2030%2013%2027C13%2030%2015%2031%2016%2029C15%2024%2017%2020%2018%2017C20%2020%2021%2022%2022%2025C22%2019%2023%2013%2025%209C26%2015%2029%2018%2029%2023C31%2020%2031%2018%2032%2015C35%2019%2037%2023%2036%2029C39%2033%2039%2039%2035%2043C30%2045%2017%2045%2012%2043Z%22%20fill=%22%231f86ff%22/%3E%3Cpath%20d=%22M17%2043C14%2038%2016%2033%2019%2031C19%2033%2021%2034%2022%2033C21%2029%2023%2026%2024%2023C25%2027%2027%2029%2027%2032C29%2031%2029%2029%2030%2027C33%2031%2034%2038%2031%2043C28%2044.5%2020%2044.5%2017%2043Z%22%20fill=%22%236fd8ff%22/%3E%3Cpath%20d=%22M24%2032C25.5%2035%2028%2036.5%2027%2040C26.5%2042%2025%2043%2024%2043C23%2043%2021.5%2042%2021%2040C20.5%2037%2023%2035.5%2024%2032Z%22%20fill=%22%23e6fcff%22/%3E%3Cg%20fill=%22%230b1020%22%20stroke=%22%23d6f6ff%22%20stroke-width=%22.7%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M24%204.6L26.1%206.8L24%209L21.9%206.8Z%22/%3E%3Cpath%20d=%22M22.7%209H25.3V15.8H22.7Z%22/%3E%3Cpath%20d=%22M12.6%2015.6C12.6%2014.5%2014.2%2014.3%2015.8%2015.2L21.3%2015.8H26.7L32.2%2015.2C33.8%2014.3%2035.4%2014.5%2035.4%2015.6C35.4%2017.4%2033.2%2018.3%2031.5%2018.1L26.6%2019H21.4L16.5%2018.1C14.8%2018.3%2012.6%2017.4%2012.6%2015.6Z%22/%3E%3Cpath%20d=%22M21.4%2019H26.6V32.4L25.3%2031.4L25.6%2035.4L24.2%2033.4L23.2%2038L22.3%2034.4L21.4%2036Z%22/%3E%3C/g%3E%3Cpath%20d=%22M22.9%2011.3H25.1M22.9%2013.1H25.1M24%2020.5V31%22%20stroke=%22%236fd3ff%22%20stroke-width=%22.6%22%20fill=%22none%22/%3E%3C/g%3E%3C/svg%3E" />
+  <title>Calculator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2048%2048%27%3E%3Crect%20width=%2748%27%20height=%2748%27%20rx=%2710%27%20fill=%27%231c1c1e%27/%3E%3Crect%20x=%279%27%20y=%278%27%20width=%2730%27%20height=%2710%27%20rx=%272.5%27%20fill=%27%235b5b60%27/%3E%3Cg%20fill=%27%23a5a5a9%27%3E%3Crect%20x=%279%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2718%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2727%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%279%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2718%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2727%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3C/g%3E%3Cg%20fill=%27%23ff9f0a%27%3E%3Crect%20x=%2736%27%20y=%2723%27%20width=%273%27%20height=%276%27%20rx=%271.5%27/%3E%3Crect%20x=%2736%27%20y=%2732%27%20width=%273%27%20height=%276%27%20rx=%271.5%27/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-main: #16181d;
@@ -506,8 +507,16 @@
     #mpBar.mini .mp-seek, #mpBar.mini #mpVol, #mpBar.mini #mpShuf, #mpBar.mini #mpRep, #mpBar.mini #mpNow { display: none; }
     @media (max-width: 640px) { #mpSide { width: 130px; } }
   </style>
+  <style>
+    /* Calculator front door: the real site stays hidden (but laid out) until the passphrase is typed */
+    html.locked, html.locked body { overflow: hidden; height: 100%; }
+    html.locked body > *:not(#calcLock) { visibility: hidden !important; }
+    #calcLock { position: fixed; inset: 0; z-index: 2147483000; background: #1c1c1e; }
+    @media (prefers-color-scheme: light) { #calcLock { background: #f2f2f7; } }
+  </style>
 </head>
 <body>
+  <div id="calcLock"></div>
 
   <header>
     <div class="logo" id="logoBtn"><svg class="logo-mark" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M8 44C3 38 3 28 9 23C8 28 11 30 13 27C11 20 14 14 15 9C18 13 20 15 21 19C20 12 21 6 25 2C26 9 30 12 31 18C33 14 33 11 34 6C38 11 41 16 40 24C44 28 44 38 39 44C34 47 14 47 8 44Z" fill="#1346d8"/><path d="M12 43C8 37 9 30 13 27C13 30 15 31 16 29C15 24 17 20 18 17C20 20 21 22 22 25C22 19 23 13 25 9C26 15 29 18 29 23C31 20 31 18 32 15C35 19 37 23 36 29C39 33 39 39 35 43C30 45 17 45 12 43Z" fill="#1f86ff"/><path d="M17 43C14 38 16 33 19 31C19 33 21 34 22 33C21 29 23 26 24 23C25 27 27 29 27 32C29 31 29 29 30 27C33 31 34 38 31 43C28 44.5 20 44.5 17 43Z" fill="#6fd8ff"/><path d="M24 32C25.5 35 28 36.5 27 40C26.5 42 25 43 24 43C23 43 21.5 42 21 40C20.5 37 23 35.5 24 32Z" fill="#e6fcff"/><g fill="#0b1020" stroke="#d6f6ff" stroke-width=".7" stroke-linejoin="round"><path d="M24 4.6L26.1 6.8L24 9L21.9 6.8Z"/><path d="M22.7 9H25.3V15.8H22.7Z"/><path d="M12.6 15.6C12.6 14.5 14.2 14.3 15.8 15.2L21.3 15.8H26.7L32.2 15.2C33.8 14.3 35.4 14.5 35.4 15.6C35.4 17.4 33.2 18.3 31.5 18.1L26.6 19H21.4L16.5 18.1C14.8 18.3 12.6 17.4 12.6 15.6Z"/><path d="M21.4 19H26.6V32.4L25.3 31.4L25.6 35.4L24.2 33.4L23.2 38L22.3 34.4L21.4 36Z"/></g><path d="M22.9 11.3H25.1M22.9 13.1H25.1M24 20.5V31" stroke="#6fd3ff" stroke-width=".6" fill="none"/></svg><span>Duplicity</span></div>
@@ -792,6 +801,12 @@
           <input type="text" id="panicUrl" placeholder="Redirect URL (https://...)" />
         </div>
         <button id="savePanicBtn">Save Panic Key</button>
+      </div>
+
+      <div class="setting-group">
+        <h3>Lock</h3>
+        <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:8px">Goes back to the calculator. Pressing Shift three times quickly (outside a text box) does the same.</p>
+        <button id="lockNowBtn">Lock now</button>
       </div>
 
       <div class="setting-group">
@@ -3054,6 +3069,358 @@
       f.src = STUDIO_URL;
     };
   })();
+  </script>
+  <script>
+(function () {
+  "use strict";
+
+  // ===== Calculator front door =====
+  // The page always opens as a plain calculator. Typing the passphrase reveals the site.
+  //
+  // Passphrases are stored as [length, hash] so the source doesn't spell them out.
+  // To change one: paste cyrb53 (below) into a browser console, run cyrb53("newword", 0)
+  // with the word in lowercase, and put [word length, result] in KEYS. You can list several.
+  var KEYS = [[7, 1324378610113953]];
+
+  var CALC_ICON = "data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2048%2048%27%3E%3Crect%20width=%2748%27%20height=%2748%27%20rx=%2710%27%20fill=%27%231c1c1e%27/%3E%3Crect%20x=%279%27%20y=%278%27%20width=%2730%27%20height=%2710%27%20rx=%272.5%27%20fill=%27%235b5b60%27/%3E%3Cg%20fill=%27%23a5a5a9%27%3E%3Crect%20x=%279%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2718%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2727%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%279%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2718%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2727%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3C/g%3E%3Cg%20fill=%27%23ff9f0a%27%3E%3Crect%20x=%2736%27%20y=%2723%27%20width=%273%27%20height=%276%27%20rx=%271.5%27/%3E%3Crect%20x=%2736%27%20y=%2732%27%20width=%273%27%20height=%276%27%20rx=%271.5%27/%3E%3C/g%3E%3C/svg%3E";
+  var SITE_ICON = "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2210%22%20fill=%22%2310131a%22/%3E%3Cg%20transform=%22translate%285%205%29%20scale%28.8%29%22%3E%3Cpath%20d=%22M8%2044C3%2038%203%2028%209%2023C8%2028%2011%2030%2013%2027C11%2020%2014%2014%2015%209C18%2013%2020%2015%2021%2019C20%2012%2021%206%2025%202C26%209%2030%2012%2031%2018C33%2014%2033%2011%2034%206C38%2011%2041%2016%2040%2024C44%2028%2044%2038%2039%2044C34%2047%2014%2047%208%2044Z%22%20fill=%22%231346d8%22/%3E%3Cpath%20d=%22M12%2043C8%2037%209%2030%2013%2027C13%2030%2015%2031%2016%2029C15%2024%2017%2020%2018%2017C20%2020%2021%2022%2022%2025C22%2019%2023%2013%2025%209C26%2015%2029%2018%2029%2023C31%2020%2031%2018%2032%2015C35%2019%2037%2023%2036%2029C39%2033%2039%2039%2035%2043C30%2045%2017%2045%2012%2043Z%22%20fill=%22%231f86ff%22/%3E%3Cpath%20d=%22M17%2043C14%2038%2016%2033%2019%2031C19%2033%2021%2034%2022%2033C21%2029%2023%2026%2024%2023C25%2027%2027%2029%2027%2032C29%2031%2029%2029%2030%2027C33%2031%2034%2038%2031%2043C28%2044.5%2020%2044.5%2017%2043Z%22%20fill=%22%236fd8ff%22/%3E%3Cpath%20d=%22M24%2032C25.5%2035%2028%2036.5%2027%2040C26.5%2042%2025%2043%2024%2043C23%2043%2021.5%2042%2021%2040C20.5%2037%2023%2035.5%2024%2032Z%22%20fill=%22%23e6fcff%22/%3E%3Cg%20fill=%22%230b1020%22%20stroke=%22%23d6f6ff%22%20stroke-width=%22.7%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M24%204.6L26.1%206.8L24%209L21.9%206.8Z%22/%3E%3Cpath%20d=%22M22.7%209H25.3V15.8H22.7Z%22/%3E%3Cpath%20d=%22M12.6%2015.6C12.6%2014.5%2014.2%2014.3%2015.8%2015.2L21.3%2015.8H26.7L32.2%2015.2C33.8%2014.3%2035.4%2014.5%2035.4%2015.6C35.4%2017.4%2033.2%2018.3%2031.5%2018.1L26.6%2019H21.4L16.5%2018.1C14.8%2018.3%2012.6%2017.4%2012.6%2015.6Z%22/%3E%3Cpath%20d=%22M21.4%2019H26.6V32.4L25.3%2031.4L25.6%2035.4L24.2%2033.4L23.2%2038L22.3%2034.4L21.4%2036Z%22/%3E%3C/g%3E%3Cpath%20d=%22M22.9%2011.3H25.1M22.9%2013.1H25.1M24%2020.5V31%22%20stroke=%22%236fd3ff%22%20stroke-width=%22.6%22%20fill=%22none%22/%3E%3C/g%3E%3C/svg%3E";
+
+  function cyrb53(str, seed) {
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+    h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+    h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+
+  function matches(buf) {
+    for (var i = 0; i < KEYS.length; i++) {
+      var n = KEYS[i][0];
+      if (buf.length >= n && cyrb53(buf.slice(-n), 0) === KEYS[i][1]) return true;
+    }
+    return false;
+  }
+
+  var root = document.documentElement;
+  var iconLink = document.querySelector("link[rel~='icon']");
+
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // Tab title and icon: "Calculator" while locked, the site's (or the saved tab cloak) once open.
+  function setIdentity(locked) {
+    var t, i;
+    if (locked) { t = "Calculator"; i = CALC_ICON; }
+    else { t = ls("duplicity_cloak_title") || "Duplicity"; i = ls("duplicity_cloak_icon") || SITE_ICON; }
+    document.title = t;
+    if (iconLink) iconLink.href = i;
+  }
+
+  // Settings > Lock: back to the calculator (a reload also stops any game or music)
+  var lockBtn = document.getElementById("lockNowBtn");
+  if (lockBtn) lockBtn.onclick = function () { location.reload(); };
+
+  if (!root.classList.contains("locked")) return;
+  var host = document.getElementById("calcLock");
+  if (!host || !host.attachShadow) { root.classList.remove("locked"); setIdentity(false); return; }
+
+  try { build(host); }
+  catch (err) {
+    // Never leave the site trapped behind a broken lock screen
+    console.error("Calculator lock failed:", err);
+    root.classList.remove("locked");
+    setIdentity(false);
+    if (host.parentNode) host.parentNode.removeChild(host);
+  }
+
+  function build(host) {
+    setIdentity(true);
+    var sh = host.attachShadow({ mode: "open" });
+
+    var SYM = { "+": "+", "-": "\u2212", "*": "\u00d7", "/": "\u00f7" };
+    var LAYOUT = [
+      ["clr", "AC", "fn", "Clear"], ["neg", "\u00b1", "fn", "Change sign"], ["pct", "%", "fn", "Percent"], ["op:/", SYM["/"], "op", "Divide"],
+      ["d:7", "7", "num"], ["d:8", "8", "num"], ["d:9", "9", "num"], ["op:*", SYM["*"], "op", "Multiply"],
+      ["d:4", "4", "num"], ["d:5", "5", "num"], ["d:6", "6", "num"], ["op:-", SYM["-"], "op", "Subtract"],
+      ["d:1", "1", "num"], ["d:2", "2", "num"], ["d:3", "3", "num"], ["op:+", SYM["+"], "op", "Add"],
+      ["d:0", "0", "num zero"], ["dot", ".", "num", "Decimal point"], ["eq", "=", "op", "Equals"]
+    ];
+
+    var keysHtml = LAYOUT.map(function (k) {
+      var label = k[3] ? ' aria-label="' + k[3] + '"' : "";
+      return '<button type="button" class="' + k[2] + '" data-a="' + k[0] + '"' + label + ">" + k[1] + "</button>";
+    }).join("");
+
+    sh.innerHTML =
+      "<style>" +
+      ":host{all:initial}" +
+      "*{box-sizing:border-box;margin:0;padding:0}" +
+      ".shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;" +
+        "background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;" +
+        "-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;" +
+        "--bg:#1c1c1e;--fg:#fff;--muted:#98989f;--num:#333336;--num-fg:#fff;--fn:#a5a5a9;--fn-fg:#111;--op:#ff9f0a;--op-fg:#111;--op-on:#fff;" +
+        "padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}" +
+      "@media (prefers-color-scheme:light){.shell{--bg:#f2f2f7;--fg:#111;--muted:#6c6c70;--num:#fff;--num-fg:#111;--fn:#d4d4d9;--fn-fg:#111;--op:#ff9f0a;--op-fg:#111;--op-on:#111}}" +
+      ".calc{width:min(92vw,340px);display:flex;flex-direction:column;gap:12px}" +
+      ".screen{position:relative;padding:0 8px;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;overflow:hidden}" +
+      ".expr{font-size:16px;line-height:22px;height:22px;color:var(--muted);font-variant-numeric:tabular-nums}" +
+      ".out{font-size:64px;line-height:1.1;font-weight:300;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.5px}" +
+      ".out.sm{font-size:48px}.out.xs{font-size:34px}" +
+      ".trap{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;outline:0;background:transparent;font-size:16px;pointer-events:none;" +
+        "-webkit-user-select:text;user-select:text}" +
+      ".screen.armed .trap{pointer-events:auto}" +
+      ".pad{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vmin,12px)}" +
+      ".pad button{appearance:none;border:0;border-radius:999px;height:clamp(46px,9.5vh,72px);font:inherit;font-size:clamp(22px,3.6vh,30px);cursor:pointer;" +
+        "transition:filter .08s ease;font-variant-numeric:tabular-nums}" +
+      ".pad button:active,.pad button.kb{filter:brightness(1.35)}" +
+      "@media (prefers-color-scheme:light){.pad button:active,.pad button.kb{filter:brightness(.85)}}" +
+      ".pad button:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}" +
+      ".num{background:var(--num);color:var(--num-fg)}.fn{background:var(--fn);color:var(--fn-fg)}.op{background:var(--op);color:var(--op-fg);font-size:clamp(26px,4.4vh,36px)!important}" +
+      ".op.on{background:var(--op-on);color:var(--op)}" +
+      ".zero{grid-column:span 2;text-align:left;padding-left:clamp(22px,7vw,30px)}" +
+      /* the reveal */
+      ".veil{position:fixed;inset:0;visibility:hidden;display:flex;align-items:center;justify-content:center;background:#16181d;--r:0px;--x:50%;--y:50%;" +
+        "-webkit-mask-image:radial-gradient(circle at var(--x) var(--y),#000 calc(var(--r) - 48px),transparent var(--r));" +
+        "mask-image:radial-gradient(circle at var(--x) var(--y),#000 calc(var(--r) - 48px),transparent var(--r))}" +
+      ".veil p{opacity:0;transition:opacity .4s ease;max-width:24ch;padding:0 24px;text-align:center;text-wrap:balance;color:#e6f1ff;font:italic 1.45rem/1.45 Georgia,'Times New Roman',serif}" +
+      ".veil.say p{opacity:1}" +
+      ".gone{opacity:0;transition:opacity .45s ease}" +
+      "</style>" +
+      '<div class="shell" id="shell">' +
+        '<div class="calc" role="group" aria-label="Calculator">' +
+          '<div class="screen" id="screen">' +
+            '<div class="expr" id="expr"></div>' +
+            '<div class="out" id="out" role="status" aria-live="polite">0</div>' +
+            '<input class="trap" id="trap" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">' +
+          "</div>" +
+          '<div class="pad">' + keysHtml + "</div>" +
+        "</div>" +
+        '<div class="veil" id="veil" aria-hidden="true"><p>I solemnly swear that I am up to no good.</p></div>' +
+      "</div>";
+
+    var $ = function (id) { return sh.getElementById(id); };
+    var shell = $("shell"), screen = $("screen"), out = $("out"), expr = $("expr"), trap = $("trap"), veil = $("veil");
+    var clrBtn = sh.querySelector('[data-a="clr"]');
+
+    // ---------- calculator ----------
+    var S;
+    function reset() { S = { cur: "0", acc: null, op: null, fresh: true, has: false, last: null, err: false }; }
+    reset();
+
+    function num(s) { return parseFloat(s); }
+    function fmtNum(n) {
+      var s = String(parseFloat(n.toPrecision(12)));
+      if (/e/.test(s)) s = n.toExponential(6).replace(/\.?0+e/, "e");
+      return s;
+    }
+    function display(s) {
+      if (S.err) return "Error";
+      var m = /^(-?)(\d+)(\.\d*)?(e[+-]?\d+)?$/.exec(s);
+      if (!m) return s;
+      return m[1] + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (m[3] || "") + (m[4] || "");
+    }
+    function compute(a, b, op) {
+      var r = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : b === 0 ? NaN : a / b;
+      return isFinite(r) ? r : NaN;
+    }
+    function fail() { reset(); S.err = true; }
+
+    function render() {
+      var text = display(S.cur);
+      out.textContent = text;
+      out.className = "out" + (text.length > 11 ? " xs" : text.length > 8 ? " sm" : "");
+      expr.textContent = S.op ? display(fmtNum(S.acc)) + " " + SYM[S.op] : "";
+      clrBtn.textContent = (S.fresh && S.cur === "0") ? "AC" : "C";
+      clrBtn.setAttribute("aria-label", clrBtn.textContent === "AC" ? "All clear" : "Clear entry");
+      var ops = sh.querySelectorAll(".op");
+      for (var i = 0; i < ops.length; i++) {
+        var a = ops[i].getAttribute("data-a");
+        ops[i].classList.toggle("on", a === "op:" + S.op && S.fresh);
+      }
+    }
+
+    function digit(d) {
+      if (S.fresh) { S.cur = d; S.fresh = false; }
+      else {
+        if (S.cur.replace(/[-.]/g, "").length >= 12) return;
+        S.cur = S.cur === "0" ? d : S.cur === "-0" ? "-" + d : S.cur + d;
+      }
+      S.has = true;
+    }
+    function dot() {
+      if (S.fresh) { S.cur = "0."; S.fresh = false; S.has = true; }
+      else if (S.cur.indexOf(".") < 0 && S.cur.indexOf("e") < 0) S.cur += ".";
+    }
+    function operator(o) {
+      if (S.op && S.has) {
+        var r = compute(S.acc, num(S.cur), S.op);
+        if (r !== r) return fail();
+        S.acc = r; S.cur = fmtNum(r);
+      } else if (!S.op) S.acc = num(S.cur);
+      S.op = o; S.fresh = true; S.has = false; S.last = null;
+    }
+    function equals() {
+      var r;
+      if (S.op) {
+        var b = num(S.cur);
+        r = compute(S.acc, b, S.op);
+        S.last = [S.op, b];
+      } else if (S.last) r = compute(num(S.cur), S.last[1], S.last[0]);
+      else return;
+      if (r !== r) return fail();
+      S.cur = fmtNum(r); S.acc = null; S.op = null; S.fresh = true; S.has = false;
+    }
+    function percent() {
+      var v = num(S.cur);
+      v = (S.op === "+" || S.op === "-") && S.acc !== null ? S.acc * v / 100 : v / 100;
+      S.cur = fmtNum(v); S.fresh = true; S.has = true;
+    }
+    function negate() {
+      S.cur = S.cur.charAt(0) === "-" ? S.cur.slice(1) : "-" + S.cur;
+      S.has = true;
+    }
+    function clear() {
+      if (S.fresh && S.cur === "0") reset();
+      else { S.cur = "0"; S.fresh = true; }
+    }
+    function back() {
+      if (S.fresh) return;
+      S.cur = S.cur.length > 1 && !(S.cur.length === 2 && S.cur.charAt(0) === "-") ? S.cur.slice(0, -1) : "0";
+      if (S.cur === "0") S.fresh = true;
+    }
+
+    function press(a) {
+      var kind = a.slice(0, 2) === "d:" ? "d" : a;
+      if (S.err) { reset(); if (kind !== "d" && a !== "dot") return render(); }
+      if (kind === "d") digit(a.slice(2));
+      else if (a === "dot") dot();
+      else if (a.slice(0, 3) === "op:") operator(a.slice(3));
+      else if (a === "eq") equals();
+      else if (a === "pct") percent();
+      else if (a === "neg") negate();
+      else if (a === "clr") clear();
+      else if (a === "bk") back();
+      render();
+    }
+
+    sh.querySelector(".pad").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (b && !unlocking) press(b.getAttribute("data-a"));
+    });
+
+    function flash(a) {
+      var b = sh.querySelector('[data-a="' + a + '"]');
+      if (!b) return;
+      b.classList.add("kb");
+      setTimeout(function () { b.classList.remove("kb"); }, 110);
+    }
+
+    // ---------- passphrase ----------
+    var unlocking = false, buf = "";
+
+    function onKey(e) {
+      if (unlocking) return;
+      // While the calculator is up, nothing underneath (panic key, shortcuts) hears the keyboard
+      e.stopImmediatePropagation();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = e.key, a = null;
+
+      if (k === "Backspace") { buf = buf.slice(0, -1); a = "bk"; }
+      else if (k === "Enter" || k === "=") a = "eq";
+      else if (k === "Escape" || k === "Delete") a = "clr";
+      else if (k === "." || k === ",") a = "dot";
+      else if (k === "%") a = "pct";
+      else if (k.length === 1 && k >= "0" && k <= "9") a = "d:" + k;
+      else if (k === "+" || k === "-" || k === "*" || k === "/") a = "op:" + k;
+
+      if (k.length === 1) {
+        buf = (buf + k.toLowerCase()).slice(-32);
+        if (matches(buf)) { e.preventDefault(); return unlock(); }
+      }
+      if (a) {
+        e.preventDefault();   // also stops Enter from re-clicking a focused key
+        if (a !== "bk") flash(a);
+        press(a);
+      }
+    }
+    window.addEventListener("keydown", onKey, true);
+
+    // Phones: long-press the display, then type the word (a second tap on the display opens the keyboard on iOS)
+    var timer;
+    function cancelPress() { clearTimeout(timer); }
+    screen.addEventListener("pointerdown", function () {
+      cancelPress();
+      timer = setTimeout(function () {
+        screen.classList.add("armed");
+        try { trap.focus(); } catch (e) {}
+      }, 600);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { screen.addEventListener(ev, cancelPress); });
+    screen.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    trap.addEventListener("blur", function () { screen.classList.remove("armed"); });
+    trap.addEventListener("input", function () {
+      var v = trap.value.toLowerCase();
+      if (v.length > 32) { v = v.slice(-32); trap.value = v; }
+      if (matches(v)) { trap.value = ""; trap.blur(); unlock(); }
+    });
+
+    // ---------- the reveal ----------
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function finish() {
+      setIdentity(false);
+      root.classList.remove("locked");
+      window.removeEventListener("keydown", onKey, true);
+      watchForRelock();
+      if (reduce) { host.remove(); return; }
+      shell.classList.add("gone");
+      setTimeout(function () { host.remove(); }, 500);
+    }
+
+    function unlock() {
+      if (unlocking) return;
+      unlocking = true;
+      clearTimeout(timer);
+      if (reduce) return finish();
+
+      var r = screen.getBoundingClientRect();
+      var x = r.left + r.width / 2, y = r.top + r.height / 2;
+      var max = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 60;
+      veil.style.setProperty("--x", x + "px");
+      veil.style.setProperty("--y", y + "px");
+      veil.style.visibility = "visible";
+
+      var t0 = null, DUR = 550;
+      (function step(ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / DUR), eased = 1 - Math.pow(1 - p, 3);
+        veil.style.setProperty("--r", (eased * max) + "px");
+        if (p < 1) return requestAnimationFrame(step);
+        veil.classList.add("say");
+        setTimeout(finish, 850);
+      })(performance.now());
+    }
+  }
+
+  // Back to the calculator: press Shift three times quickly (outside a text box)
+  function watchForRelock() {
+    var taps = [];
+    window.addEventListener("keydown", function (e) {
+      if (e.key !== "Shift" || e.repeat) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+      var now = Date.now();
+      taps = taps.filter(function (n) { return now - n < 700; });
+      taps.push(now);
+      if (taps.length >= 3) location.reload();
+    });
+  }
+})();
   </script>
 </body>
 </html>
