@@ -1,7 +1,7 @@
 // Duplicity service worker: network-first for the site's own files, so updates show up right away
 // (it also skips the browser's 10-minute GitHub Pages cache). Falls back to the saved copy when offline.
 // Game files come from other servers and are never touched here.
-const CACHE = "duplicity-shell-v2";
+const CACHE = "duplicity-shell-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png"];
 
 // ---- My Games: files the player saved in this browser are served from IndexedDB ----
