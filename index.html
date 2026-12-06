@@ -521,6 +521,28 @@ var DupSafe = (function () {
     .pf-tray { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 300; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: 92vw; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--cyan); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
     .pf-tray > span { color: var(--text-muted); font-size: .85rem; }
     #updatePill { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 300; padding: 8px 16px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--cyan); box-shadow: 0 6px 24px var(--cyan-glow); }
+    #fsApp { position: fixed; inset: 0; z-index: 60; background: var(--bg-main); display: flex; flex-direction: column; }
+    .fs-hide { display: none !important; }
+    #fsTabs { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--cyan-dim); flex-wrap: wrap; }
+    #fsTabs button.on { border-color: var(--cyan); background: var(--bg-elevated); color: var(--text-main); box-shadow: 0 0 0 1px var(--cyan); }
+    #fsBody { flex: 1; overflow-y: auto; padding: 16px 16px 48px; max-width: 980px; width: 100%; margin: 0 auto; }
+    .fs-drop { border: 2px dashed var(--cyan-dim); border-radius: var(--radius); padding: 22px; text-align: center; color: var(--text-muted); }
+    .fs-drop.over { border-color: var(--cyan); background: var(--cyan-glow); }
+    .fs-drop button { margin-top: 8px; }
+    .fs-opts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 14px 0; color: var(--text-muted); font-size: .9rem; }
+    .fs-opts label { display: flex; align-items: center; gap: 6px; }
+    .fs-opts input[type=number] { width: 84px; }
+    .fs-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .fs-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin-bottom: 6px; background: var(--bg-surface); border: 1px solid var(--cyan-dim); border-radius: var(--radius); }
+    .fs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fs-stat { color: var(--text-muted); font-size: .82rem; }
+    .fs-err { color: #ff8a8a; }
+    .fs-dl { color: var(--cyan); font-weight: 600; }
+    .fs-x { padding: 0 8px; }
+    .fs-note { color: var(--text-muted); font-size: .85rem; line-height: 1.5; margin: 6px 0; }
+    .fs-pane textarea { width: 100%; min-height: 150px; padding: 10px; background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--cyan-dim); border-radius: var(--radius); font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+    #fsVid { display: block; max-width: 100%; max-height: 40vh; margin: 12px 0; background: #000; border-radius: var(--radius); }
+    #fsHashOut { white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: .8rem; color: var(--text-muted); margin-top: 8px; }
     #pdfScroll { flex: 1; overflow: auto; background: #0e1014; position: relative; }
     #pdfPages { position: relative; padding: 12px 0 40px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .pdf-pg { background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.5); flex: none; overflow: hidden; }
@@ -584,6 +606,7 @@ var DupSafe = (function () {
       <button id="musicBtn">Music</button>
       <button id="mgBtn">My Games</button>
       <button id="studioBtn">Studio</button>
+      <button id="filesBtn">Files</button>
       <button id="infoBtn">Partners</button>
       <button id="settingsBtn">Settings</button>
     </div>
@@ -621,9 +644,84 @@ var DupSafe = (function () {
     <div class="row">
       <button id="footerInfoBtn">Partners</button>
       <button id="footerTermsBtn">Terms</button>
+      <button id="footerCreditsBtn">Credits</button>
       <button id="footerSettingsBtn">Settings</button>
     </div>
   </footer>
+
+  <div id="fsApp" class="fs-hide" role="dialog" aria-label="File Studio">
+    <div class="pdf-top">
+      <div class="pdf-title">File Studio</div>
+      <button id="fsClose" title="Close">&#10005;</button>
+    </div>
+    <div id="fsTabs">
+      <button type="button" data-tab="images" class="on">Images</button>
+      <button type="button" data-tab="audio">Audio</button>
+      <button type="button" data-tab="video">Video</button>
+      <button type="button" data-tab="data">Text &amp; data</button>
+    </div>
+    <div id="fsBody">
+      <section class="fs-pane" data-pane="images">
+        <div class="fs-drop" id="fsImgDrop">Drop images here, or<br><button type="button">Choose images</button><input type="file" id="fsImgFile" accept="image/*" multiple hidden></div>
+        <div class="fs-opts">
+          <label>Convert to <select id="fsImgFmt"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/bmp">BMP</option><option value="image/x-icon">ICO (icon)</option></select></label>
+          <label id="fsImgQRow">Quality <input type="range" id="fsImgQ" min="10" max="100" value="90"><span id="fsImgQv">90</span></label>
+          <label>Size <select id="fsImgSize"><option value="orig">Original</option><option value="max">Fit within&hellip;</option><option value="pct">Scale by %</option></select></label>
+          <label id="fsImgMaxRow" class="fs-hide"><input type="number" id="fsImgMax" value="1280" min="16" max="8000"> px</label>
+          <label id="fsImgPctRow" class="fs-hide"><input type="number" id="fsImgPct" value="50" min="1" max="400"> %</label>
+          <label id="fsImgBgRow" class="fs-hide">Fill <input type="color" id="fsImgBg" value="#ffffff"></label>
+        </div>
+        <div class="fs-actions"><button type="button" id="fsImgGo">Convert</button><button type="button" id="fsImgClear">Clear</button><button type="button" id="fsImgZip" class="fs-hide">Download all (.zip)</button></div>
+        <div id="fsImgList"></div>
+      </section>
+
+      <section class="fs-pane fs-hide" data-pane="audio">
+        <div class="fs-drop" id="fsAudDrop">Drop sound files (or videos, to take their sound) here, or<br><button type="button">Choose files</button><input type="file" id="fsAudFile" accept="audio/*,video/*" multiple hidden></div>
+        <div class="fs-opts">
+          <label>Sample rate <select id="fsAudRate"><option value="48000">48000 Hz</option><option value="44100">44100 Hz</option><option value="22050">22050 Hz</option><option value="16000">16000 Hz</option><option value="8000">8000 Hz</option></select></label>
+          <label><input type="checkbox" id="fsAudMono"> Mono</label>
+          <label>Trim from <input type="number" id="fsAudStart" min="0" step="0.1" placeholder="0"> s to <input type="number" id="fsAudEnd" min="0" step="0.1" placeholder="end"> s</label>
+        </div>
+        <p class="fs-note">Saves as WAV (lossless, works everywhere). Which files can be opened depends on your browser.</p>
+        <div class="fs-actions"><button type="button" id="fsAudGo">Convert to WAV</button><button type="button" id="fsAudClear">Clear</button><button type="button" id="fsAudZip" class="fs-hide">Download all (.zip)</button></div>
+        <div id="fsAudList"></div>
+      </section>
+
+      <section class="fs-pane fs-hide" data-pane="video">
+        <div class="fs-drop" id="fsVidDrop">Drop a video here, or<br><button type="button">Choose a video</button><input type="file" id="fsVidFile" accept="video/*" hidden></div>
+        <video id="fsVid" class="fs-hide" controls playsinline></video>
+        <div class="fs-actions" id="fsVidTools">
+          <label class="fs-note">Frame format <select id="fsVidFmt"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label>
+          <button type="button" id="fsVidFrame">Save this frame</button>
+          <button type="button" id="fsVidAudio">Extract the sound (WAV)</button>
+          <button type="button" id="fsVidClear">Clear</button>
+          <button type="button" id="fsVidZip" class="fs-hide">Download all (.zip)</button>
+        </div>
+        <p class="fs-note" id="fsVidMsg">Pause the video where you want, then save that frame as a picture. Or pull the sound out as a WAV.</p>
+        <div id="fsVidList"></div>
+      </section>
+
+      <section class="fs-pane fs-hide" data-pane="data">
+        <textarea id="fsDataIn" spellcheck="false" placeholder="Paste text, JSON or CSV here, or load a file"></textarea>
+        <div class="fs-opts">
+          <label>Convert <select id="fsDataOp">
+            <option value="json-pretty">JSON: make readable</option><option value="json-min">JSON: make compact</option>
+            <option value="json2csv">JSON to CSV</option><option value="csv2json">CSV to JSON</option>
+            <option value="b64enc">Text to Base64</option><option value="b64dec">Base64 to text</option>
+            <option value="urlenc">Text to URL-safe</option><option value="urldec">URL-safe to text</option>
+            <option value="hexenc">Text to hex</option><option value="hexdec">Hex to text</option></select></label>
+          <button type="button" id="fsDataGo">Convert</button>
+          <button type="button" id="fsDataFile">Load a file&hellip;</button><input type="file" id="fsDataFileIn" hidden>
+        </div>
+        <textarea id="fsDataOut" spellcheck="false" readonly placeholder="Result appears here"></textarea>
+        <div class="fs-actions" style="margin-top:8px"><button type="button" id="fsDataCopy">Copy</button><button type="button" id="fsDataSave">Save as file</button><span class="fs-note" id="fsDataMsg"></span></div>
+        <h3 style="margin:22px 0 6px;color:var(--cyan)">Checksums</h3>
+        <p class="fs-note">Pick any file to get its SHA fingerprints, handy for checking a download wasn't changed.</p>
+        <button type="button" id="fsHashPick">Choose a file&hellip;</button><input type="file" id="fsHashFile" hidden>
+        <div id="fsHashOut"></div>
+      </section>
+    </div>
+  </div>
 
   <div id="pdfApp" class="pdf-hide">
     <div class="pdf-top">
@@ -770,8 +868,27 @@ var DupSafe = (function () {
         <h3>Partner websites</h3>
         <p style="color:var(--text-muted);font-style:italic;line-height:1.5">These are my partner websites and are some great websites, they all are designed by talented people and I hope you check them out.</p>
         <div id="partnerList"></div>
-        <h3 style="margin-top:16px">Open-source tools</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="creditsModal">
+    <div class="modal" style="max-width:720px">
+      <div class="modal-header">
+        <h2>Credits</h2>
+        <button onclick="closeModal('creditsModal')">Close</button>
+      </div>
+      <div class="setting-group" style="line-height:1.6">
+        <h3>Open-source software</h3>
         <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">Studio</b> is <a href="https://github.com/daijro/honeydew" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Honeydew</a>, a free music studio by the Honeydew contributors, run unmodified (version 0.5.4) and licensed GPL-3.0-or-later. Source code: <a href="https://github.com/daijro/honeydew/tree/v0.5.4" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">github.com/daijro/honeydew</a>. Its license and third-party notices are in the <a href="https://github.com/adenrobinson57-pixel/duplicity-studio" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">duplicity-studio</a> repo. Its logo is a derivative of "Melon" by afitrose (free with attribution). Honeydew is not affiliated with Image-Line or FL Studio.</p>
+        <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">PDF reader</b> uses <a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">PDF.js</a> by Mozilla and contributors (Apache-2.0), loaded from cdnjs when you open a book.</p>
+        <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">Chat</b> uses the <a href="https://firebase.google.com/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Firebase</a> web SDK by Google (Apache-2.0).</p>
+        <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">Headings</b> use the Orbitron font by Matt McInerney (SIL Open Font License 1.1), served by Google Fonts.</p>
+        <h3 style="margin-top:16px">Built in</h3>
+        <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">File Studio</b> is made with features that already exist in your browser (canvas, Web Audio and Web Crypto). It uses no outside code, and your files never leave your device.</p>
+        <h3 style="margin-top:16px">Games</h3>
+        <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5">Games belong to their creators and publishers. Each game card shows what it is and who it came from.</p>
+        <p class="chat-note" style="margin-top:12px">Tools added later get their credit here.</p>
       </div>
     </div>
   </div>
@@ -1603,7 +1720,8 @@ var DupSafe = (function () {
           function busy() {   // never refresh under someone who is playing, reading, listening or typing in a window
             return !!document.querySelector("#playerOverlay.open, .modal-backdrop.open")
               || !document.getElementById("pdfApp").classList.contains("pdf-hide")
-              || !document.getElementById("mpBar").classList.contains("mp-hide");
+              || !document.getElementById("mpBar").classList.contains("mp-hide")
+              || !document.getElementById("fsApp").classList.contains("fs-hide");
           }
           function reloadNow() {
             // if the site is open, come back to it (not the calculator); if the calculator is showing, stay on it
@@ -3757,6 +3875,301 @@ var DupSafe = (function () {
     });
   }
 })();
+  </script>
+  <script>
+  // File Studio: every converter below uses features already inside the browser (canvas, Web Audio, Web Crypto).
+  // Nothing is uploaded anywhere, and no outside libraries are loaded.
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var app = $("fsApp"); if (!app) return;
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function size(n) { return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
+    function base(name) { return String(name).replace(/\.[^.\/\\]+$/, "") || "file"; }
+    function clean(name) { return String(name).replace(/[\\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 120); }
+    function toBlob(c, type, q) { return new Promise(function (r) { c.toBlob(r, type, q); }); }
+    function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+    // ----- open, close, tabs -----
+    $("filesBtn").onclick = function () { app.classList.remove("fs-hide"); };
+    $("fsClose").onclick = function () { app.classList.add("fs-hide"); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !app.classList.contains("fs-hide")) app.classList.add("fs-hide"); });
+    var tabs = app.querySelectorAll("#fsTabs button"), panes = app.querySelectorAll(".fs-pane");
+    tabs.forEach(function (b) { b.onclick = function () {
+      tabs.forEach(function (x) { x.classList.toggle("on", x === b); });
+      panes.forEach(function (p) { p.classList.toggle("fs-hide", p.getAttribute("data-pane") !== b.getAttribute("data-tab")); });
+    }; });
+    $("footerCreditsBtn").onclick = function () { openModal("creditsModal"); };
+
+    // ----- zip (no compression, which is fine for already-compressed media) -----
+    var crcT = null;
+    function crc32(u8) {
+      if (!crcT) { crcT = new Uint32Array(256); for (var n = 0; n < 256; n++) { var k = n; for (var j = 0; j < 8; j++) k = k & 1 ? 0xEDB88320 ^ (k >>> 1) : k >>> 1; crcT[n] = k >>> 0; } }
+      var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 255] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    async function makeZip(items) {
+      var enc = new TextEncoder(), parts = [], central = [], offset = 0, d = new Date();
+      var dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff;
+      var dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
+      for (var i = 0; i < items.length; i++) {
+        var data = new Uint8Array(await items[i].blob.arrayBuffer()), nm = enc.encode(items[i].name), crc = crc32(data);
+        var lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+        lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true);
+        var ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+        ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, offset, true);
+        parts.push(lh.buffer, nm, data); central.push(ch.buffer, nm);
+        offset += 30 + nm.length + data.length;
+      }
+      var cs = 0; central.forEach(function (c) { cs += c.byteLength !== undefined ? c.byteLength : c.length; });
+      var end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, items.length, true); end.setUint16(10, items.length, true); end.setUint32(12, cs, true); end.setUint32(16, offset, true);
+      return new Blob(parts.concat(central, [end.buffer]), { type: "application/zip" });
+    }
+
+    // ----- a list of files with Download links -----
+    function makeList(listEl, zipBtn, zipName) {
+      var jobs = [];
+      function refreshZip() { zipBtn.classList.toggle("fs-hide", jobs.filter(function (j) { return j.out; }).length < 2); }
+      function row(name, statText) {
+        var r = el("div", "fs-row"), st = el("span", "fs-stat", statText), act = el("span", "fs-act"), rm = el("button", "fs-x", "\u00d7");
+        rm.type = "button"; rm.title = "Remove"; r.appendChild(el("span", "fs-name", name)); r.appendChild(st); r.appendChild(act); r.appendChild(rm);
+        listEl.appendChild(r);
+        var job = { row: r, st: st, act: act, out: null, url: null };
+        rm.onclick = function () { drop(job); };
+        jobs.push(job); return job;
+      }
+      function ready(job, blob, name) {
+        job.out = { blob: blob, name: name }; job.url = URL.createObjectURL(blob);
+        var a = el("a", "fs-dl", "Download"); a.href = job.url; a.download = clean(name); job.act.textContent = ""; job.act.appendChild(a);
+      }
+      function drop(job) { if (job.url) URL.revokeObjectURL(job.url); job.row.remove(); var i = jobs.indexOf(job); if (i >= 0) jobs.splice(i, 1); refreshZip(); }
+      zipBtn.onclick = async function () {
+        var used = {}, items = [];
+        jobs.forEach(function (j) {
+          if (!j.out) return;
+          var n = clean(j.out.name), key = n.toLowerCase(); used[key] = (used[key] || 0) + 1;
+          if (used[key] > 1) n = n.replace(/(\.[^.]*)?$/, " (" + used[key] + ")$1");
+          items.push({ name: n, blob: j.out.blob });
+        });
+        var z = await makeZip(items), a = el("a"); a.href = URL.createObjectURL(z); a.download = zipName;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      };
+      return {
+        addFile: function (file) { var j = row(file.name, size(file.size)); j.file = file; },
+        addOut: function (blob, name) { var j = row(name, size(blob.size)); ready(j, blob, name); refreshZip(); },
+        clear: function () { jobs.slice().forEach(drop); },
+        count: function () { return jobs.length; },
+        run: async function (fn) {
+          jobs.forEach(function (j) { if (j.file && j.url) { URL.revokeObjectURL(j.url); j.url = null; j.out = null; j.act.textContent = ""; } });
+          for (var i = 0; i < jobs.length; i++) {
+            var j = jobs[i]; if (!j.file) continue;
+            j.st.className = "fs-stat"; j.st.textContent = "Working\u2026"; await tick();
+            try { var r = await fn(j.file); ready(j, r.blob, r.name); j.st.textContent = size(j.file.size) + " \u2192 " + size(r.blob.size); }
+            catch (e) { j.st.className = "fs-stat fs-err"; j.st.textContent = (e && e.message) || "That file couldn't be converted."; }
+          }
+          refreshZip();
+        }
+      };
+    }
+    function dropzone(zone, input, onFiles) {
+      zone.addEventListener("dragover", function (e) { e.preventDefault(); zone.classList.add("over"); });
+      zone.addEventListener("dragleave", function () { zone.classList.remove("over"); });
+      zone.addEventListener("drop", function (e) { e.preventDefault(); zone.classList.remove("over"); onFiles(Array.prototype.slice.call(e.dataTransfer.files)); });
+      input.addEventListener("change", function () { onFiles(Array.prototype.slice.call(input.files)); input.value = ""; });
+      zone.querySelector("button").onclick = function () { input.click(); };
+    }
+
+    // ================= images =================
+    var FMT = { "image/png": ["PNG", "png"], "image/jpeg": ["JPEG", "jpg"], "image/webp": ["WebP", "webp"], "image/bmp": ["BMP", "bmp"], "image/x-icon": ["ICO", "ico"] };
+    var imgList = makeList($("fsImgList"), $("fsImgZip"), "converted-images.zip");
+    dropzone($("fsImgDrop"), $("fsImgFile"), function (files) { files.forEach(function (f) { imgList.addFile(f); }); });
+    function imgOpts() {
+      var type = $("fsImgFmt").value, mode = $("fsImgSize").value;
+      $("fsImgQRow").classList.toggle("fs-hide", type !== "image/jpeg" && type !== "image/webp");
+      $("fsImgBgRow").classList.toggle("fs-hide", type !== "image/jpeg" && type !== "image/bmp");
+      $("fsImgMaxRow").classList.toggle("fs-hide", mode !== "max");
+      $("fsImgPctRow").classList.toggle("fs-hide", mode !== "pct");
+    }
+    $("fsImgFmt").onchange = imgOpts; $("fsImgSize").onchange = imgOpts; imgOpts();
+    $("fsImgQ").oninput = function () { $("fsImgQv").textContent = this.value; };
+    async function decodeImage(file) {
+      try { return await createImageBitmap(file); } catch (e) {}
+      return new Promise(function (res, rej) {
+        var u = URL.createObjectURL(file), im = new Image();
+        im.onload = function () { URL.revokeObjectURL(u); res(im); };
+        im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("This browser can't open that kind of image.")); };
+        im.src = u;
+      });
+    }
+    function bmpBlob(ctx, w, h) {
+      var px = ctx.getImageData(0, 0, w, h).data, row = (w * 3 + 3) & ~3, total = 54 + row * h, buf = new ArrayBuffer(total), v = new DataView(buf), u = new Uint8Array(buf);
+      u[0] = 0x42; u[1] = 0x4D; v.setUint32(2, total, true); v.setUint32(10, 54, true); v.setUint32(14, 40, true); v.setInt32(18, w, true); v.setInt32(22, h, true);
+      v.setUint16(26, 1, true); v.setUint16(28, 24, true); v.setUint32(34, row * h, true); v.setInt32(38, 2835, true); v.setInt32(42, 2835, true);
+      for (var y = 0; y < h; y++) { var p = 54 + (h - 1 - y) * row; for (var x = 0; x < w; x++) { var i = (y * w + x) * 4; u[p++] = px[i + 2]; u[p++] = px[i + 1]; u[p++] = px[i]; } }
+      return new Blob([buf], { type: "image/bmp" });
+    }
+    async function icoBlob(c) {
+      var png = new Uint8Array(await (await toBlob(c, "image/png")).arrayBuffer()), buf = new ArrayBuffer(22 + png.length), v = new DataView(buf), u = new Uint8Array(buf);
+      v.setUint16(2, 1, true); v.setUint16(4, 1, true); u[6] = c.width >= 256 ? 0 : c.width; u[7] = c.height >= 256 ? 0 : c.height;
+      v.setUint16(10, 1, true); v.setUint16(12, 32, true); v.setUint32(14, png.length, true); v.setUint32(18, 22, true); u.set(png, 22);
+      return new Blob([buf], { type: "image/x-icon" });
+    }
+    async function imgConvert(file) {
+      var type = $("fsImgFmt").value, q = (+$("fsImgQ").value || 90) / 100, mode = $("fsImgSize").value;
+      var src = await decodeImage(file), w = src.naturalWidth || src.width || 512, h = src.naturalHeight || src.height || 512, s = 1;
+      if (mode === "max") s = Math.min(1, Math.max(16, +$("fsImgMax").value || 1280) / Math.max(w, h));
+      if (mode === "pct") s = Math.max(1, +$("fsImgPct").value || 100) / 100;
+      if (type === "image/x-icon") s = Math.min(s, 256 / Math.max(w, h));
+      var tw = Math.max(1, Math.round(w * s)), th = Math.max(1, Math.round(h * s));
+      if (tw * th > 64e6) throw new Error("That would be too large to make in a browser.");
+      var c = document.createElement("canvas"); c.width = tw; c.height = th;
+      var ctx = c.getContext("2d", { willReadFrequently: true });
+      if (type === "image/jpeg" || type === "image/bmp") { ctx.fillStyle = $("fsImgBg").value; ctx.fillRect(0, 0, tw, th); }
+      ctx.imageSmoothingQuality = "high"; ctx.drawImage(src, 0, 0, tw, th); if (src.close) src.close();
+      var blob;
+      if (type === "image/bmp") blob = bmpBlob(ctx, tw, th);
+      else if (type === "image/x-icon") blob = await icoBlob(c);
+      else { blob = await toBlob(c, type, q); if (!blob || blob.type !== type) throw new Error("This browser can't save " + FMT[type][0] + " files."); }
+      return { blob: blob, name: base(file.name) + "." + FMT[type][1] };
+    }
+    $("fsImgGo").onclick = function () { imgList.run(imgConvert); };
+    $("fsImgClear").onclick = function () { imgList.clear(); };
+
+    // ================= audio (and the sound of videos) =================
+    function wavBlob(ab) {
+      var ch = ab.numberOfChannels, n = ab.length, rate = ab.sampleRate, bytes = n * ch * 2, buf = new ArrayBuffer(44 + bytes), v = new DataView(buf);
+      function s(o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }
+      s(0, "RIFF"); v.setUint32(4, 36 + bytes, true); s(8, "WAVE"); s(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, bytes, true);
+      var data = []; for (var c = 0; c < ch; c++) data.push(ab.getChannelData(c));
+      var o = 44; for (var i = 0; i < n; i++) for (var k = 0; k < ch; k++) { var x = Math.max(-1, Math.min(1, data[k][i])); v.setInt16(o, x < 0 ? x * 32768 : x * 32767, true); o += 2; }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+    async function audioConvert(file, o) {
+      if (file.size > 600 * 1048576) throw new Error("That file is too big to open in a browser tab.");
+      var ab;
+      try { ab = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await file.arrayBuffer()); }
+      catch (e) { throw new Error("This browser can't find any sound it can read in that file."); }
+      var dur = ab.duration, start = Math.max(0, o.start || 0), end = o.end > 0 ? Math.min(o.end, dur) : dur;
+      if (!(end > start)) throw new Error("The trim times don't leave any sound.");
+      var rate = o.rate || 48000, ch = o.mono ? 1 : Math.min(ab.numberOfChannels, 8), frames = Math.max(1, Math.round((end - start) * rate));
+      if (frames * ch * 2 > 1.5e9) throw new Error("That would be too large for a browser to make.");
+      var off = new OfflineAudioContext(ch, frames, rate), srcNode = off.createBufferSource();
+      srcNode.buffer = ab; srcNode.connect(off.destination); srcNode.start(0, start, end - start);
+      return { blob: wavBlob(await off.startRendering()), name: base(file.name) + ".wav" };
+    }
+    var audList = makeList($("fsAudList"), $("fsAudZip"), "converted-audio.zip");
+    dropzone($("fsAudDrop"), $("fsAudFile"), function (files) { files.forEach(function (f) { audList.addFile(f); }); });
+    $("fsAudGo").onclick = function () {
+      var o = { rate: +$("fsAudRate").value, mono: $("fsAudMono").checked, start: parseFloat($("fsAudStart").value) || 0, end: parseFloat($("fsAudEnd").value) || 0 };
+      audList.run(function (f) { return audioConvert(f, o); });
+    };
+    $("fsAudClear").onclick = function () { audList.clear(); };
+
+    // ================= video: grab frames, pull out the sound =================
+    var vid = $("fsVid"), vfile = null, vurl = null, vList = makeList($("fsVidList"), $("fsVidZip"), "video-extras.zip");
+    function vmsg(t, bad) { var m = $("fsVidMsg"); m.textContent = t; m.className = "fs-note" + (bad ? " fs-err" : ""); }
+    dropzone($("fsVidDrop"), $("fsVidFile"), function (files) {
+      var f = files[0]; if (!f) return;
+      if (vurl) URL.revokeObjectURL(vurl);
+      vfile = f; vurl = URL.createObjectURL(f); vid.src = vurl; vid.classList.remove("fs-hide");
+      vmsg("Pause the video where you want, then save that frame as a picture. Or pull the sound out as a WAV.");
+    });
+    vid.addEventListener("error", function () { vmsg("This browser can't play that video, so it can't take frames from it.", true); });
+    $("fsVidFrame").onclick = async function () {
+      if (!vfile || !vid.videoWidth) return vmsg("Load a video first (and give it a moment to open).", true);
+      var type = $("fsVidFmt").value, c = document.createElement("canvas"); c.width = vid.videoWidth; c.height = vid.videoHeight;
+      c.getContext("2d").drawImage(vid, 0, 0);
+      var blob = await toBlob(c, type, 0.92);
+      if (!blob || blob.type !== type) return vmsg("This browser can't save that picture format.", true);
+      vList.addOut(blob, base(vfile.name) + "-" + vid.currentTime.toFixed(1) + "s." + FMT[type][1]); vmsg("Saved. Move the video and save more frames if you like.");
+    };
+    $("fsVidAudio").onclick = async function () {
+      if (!vfile) return vmsg("Load a video first.", true);
+      vmsg("Taking the sound out\u2026");
+      try { var r = await audioConvert(vfile, { rate: 48000 }); vList.addOut(r.blob, r.name); vmsg("Done. Your WAV is in the list below."); }
+      catch (e) { vmsg(e.message, true); }
+    };
+    $("fsVidClear").onclick = function () {
+      vList.clear(); if (vurl) URL.revokeObjectURL(vurl); vurl = null; vfile = null; vid.removeAttribute("src"); vid.load(); vid.classList.add("fs-hide");
+      vmsg("Pause the video where you want, then save that frame as a picture. Or pull the sound out as a WAV.");
+    };
+
+    // ================= text and data =================
+    function csvParse(t) {
+      var rows = [], row = [], f = "", q = false;
+      for (var i = 0; i < t.length; i++) {
+        var ch = t[i];
+        if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === ",") { row.push(f); f = ""; }
+        else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+        else f += ch;
+      }
+      if (f !== "" || row.length) { row.push(f); rows.push(row); }
+      return rows.filter(function (r) { return r.length > 1 || r[0] !== ""; });
+    }
+    function csvCell(v) { var s = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+    function toB64(s) { var b = new TextEncoder().encode(s), bin = ""; for (var i = 0; i < b.length; i += 8192) bin += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(bin); }
+    function fromB64(s) { var bin = atob(s.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/")), b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new TextDecoder("utf-8", { fatal: true }).decode(b); }
+    var OPS = {
+      "json-pretty": [function (s) { return JSON.stringify(JSON.parse(s), null, 2); }, "json"],
+      "json-min": [function (s) { return JSON.stringify(JSON.parse(s)); }, "json"],
+      "json2csv": [function (s) {
+        var d = JSON.parse(s); if (!Array.isArray(d)) d = [d];
+        var keys = []; d.forEach(function (o) { if (o && typeof o === "object") Object.keys(o).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); }); });
+        if (!keys.length) throw new Error("Expected a list of objects.");
+        return [keys.map(csvCell).join(",")].concat(d.map(function (o) { return keys.map(function (k) { return csvCell(o && o[k]); }).join(","); })).join("\n");
+      }, "csv"],
+      "csv2json": [function (s) {
+        var rows = csvParse(s); if (rows.length < 2) throw new Error("Needs a header row and at least one row.");
+        var head = rows[0]; return JSON.stringify(rows.slice(1).map(function (r) { var o = {}; head.forEach(function (k, i) { o[k] = r[i] === undefined ? "" : r[i]; }); return o; }), null, 2);
+      }, "json"],
+      "b64enc": [toB64, "txt"], "b64dec": [fromB64, "txt"],
+      "urlenc": [encodeURIComponent, "txt"], "urldec": [decodeURIComponent, "txt"],
+      "hexenc": [function (s) { return Array.prototype.map.call(new TextEncoder().encode(s), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(" "); }, "txt"],
+      "hexdec": [function (s) {
+        var h = s.replace(/0x/gi, "").replace(/[^0-9a-f]/gi, ""); if (!h || h.length % 2) throw new Error("Needs pairs of hex digits.");
+        var b = new Uint8Array(h.length / 2); for (var i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16);
+        return new TextDecoder("utf-8", { fatal: true }).decode(b);
+      }, "txt"]
+    };
+    var dataExt = "txt";
+    function dmsg(t, bad) { var m = $("fsDataMsg"); m.textContent = t; m.className = "fs-note" + (bad ? " fs-err" : ""); }
+    $("fsDataGo").onclick = function () {
+      var op = OPS[$("fsDataOp").value];
+      try { $("fsDataOut").value = op[0]($("fsDataIn").value.trim()); dataExt = op[1]; dmsg(""); }
+      catch (e) { $("fsDataOut").value = ""; dmsg("Couldn't convert: " + (e && e.message ? e.message : "that doesn't look right."), true); }
+    };
+    $("fsDataFile").onclick = function () { $("fsDataFileIn").click(); };
+    $("fsDataFileIn").onchange = async function () {
+      var f = this.files[0]; this.value = ""; if (!f) return;
+      if (f.size > 5 * 1048576) return dmsg("That file is over 5 MB. Try a smaller one.", true);
+      $("fsDataIn").value = await f.text(); dmsg("Loaded " + f.name + ".");
+    };
+    $("fsDataCopy").onclick = function () { var t = $("fsDataOut").value; if (!t) return; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { dmsg("Copied."); }, function () { $("fsDataOut").select(); dmsg("Press Ctrl+C to copy."); }); };
+    $("fsDataSave").onclick = function () {
+      var t = $("fsDataOut").value; if (!t) return;
+      var a = el("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain" })); a.download = "result." + dataExt;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    };
+    $("fsHashPick").onclick = function () { $("fsHashFile").click(); };
+    $("fsHashFile").onchange = async function () {
+      var f = this.files[0]; this.value = ""; if (!f) return;
+      var out = $("fsHashOut"); if (f.size > 1.5 * 1073741824) { out.textContent = "That file is too big to check in a browser."; return; }
+      out.textContent = "Working\u2026";
+      try {
+        var buf = await f.arrayBuffer(), lines = [f.name + " (" + size(f.size) + ")"];
+        for (var a of ["SHA-1", "SHA-256", "SHA-384", "SHA-512"]) {
+          var d = new Uint8Array(await crypto.subtle.digest(a, buf));
+          lines.push(a + "\n" + Array.prototype.map.call(d, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""));
+        }
+        out.textContent = lines.join("\n\n");
+      } catch (e) { out.textContent = "This browser can't make checksums here."; }
+    };
+  })();
   </script>
 </body>
 </html>
