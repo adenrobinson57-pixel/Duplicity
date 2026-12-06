@@ -499,17 +499,27 @@ var DupSafe = (function () {
     .pdf-bar > i { display: block; height: 100%; background: var(--cyan); }
     .pdf-del { align-self: flex-start; padding: 2px 8px; font-size: .8rem; }
     #pdfFolders { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 6px; }
-    .pf-chip, .pf-new, .pf-act { padding: 4px 12px; font-size: .85rem; border-radius: 999px; }
-    .pf-chip.on { border-color: var(--cyan); background: var(--bg-elevated); color: var(--text-main); box-shadow: 0 0 0 1px var(--cyan); }
+    .pf-chip, .pf-new, .pf-act, .pf-back { padding: 4px 12px; font-size: .85rem; border-radius: 999px; }
     .pf-chip.drop { border-color: var(--cyan); background: var(--cyan-glow); }
     .pf-new { opacity: .7; } .pf-new:hover { opacity: 1; }
     .pf-act { padding: 3px 10px; font-size: .78rem; opacity: .85; }
+    .pf-title { font-weight: 600; font-size: 1.05rem; margin: 0 auto 0 6px; }
+    .pf-card { display: flex; gap: 14px; align-items: center; min-height: 92px; padding: 12px; cursor: pointer; background: var(--bg-surface); border: 1px solid var(--cyan-dim); border-radius: var(--radius); transition: border-color .15s, box-shadow .15s; }
+    .pf-card:hover, .pf-card:focus-visible { border-color: var(--cyan); box-shadow: 0 4px 16px var(--cyan-glow); outline: none; }
+    .pf-card.pf-add { justify-content: center; border-style: dashed; color: var(--text-muted); }
+    .pf-stack { position: relative; width: 78px; height: 68px; flex: none; color: var(--cyan-dim); display: flex; align-items: center; justify-content: center; }
+    .pf-mini { position: absolute; top: 3px; width: 44px; height: 62px; border-radius: 4px; background: var(--bg-elevated) center/cover no-repeat; border: 1px solid var(--cyan-dim); display: flex; align-items: center; justify-content: center; font-size: .6rem; color: var(--text-muted); }
+    .pf-mini:nth-child(1) { left: 0; transform: rotate(-6deg); }
+    .pf-mini:nth-child(2) { left: 16px; top: 0; }
+    .pf-mini:nth-child(3) { left: 32px; transform: rotate(6deg); }
     .pdf-acts { display: flex; flex-direction: column; gap: 6px; align-self: flex-start; }
     .pdf-acts button { padding: 2px 8px; font-size: .8rem; }
     .pf-menu { position: fixed; z-index: 300; min-width: 170px; max-width: 240px; max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--bg-elevated); border: 1px solid var(--cyan); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
     .pf-item { text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pf-item:hover, .pf-item:focus-visible { background: var(--bg-surface); }
     .pf-item.on { color: var(--cyan); }
+    .pf-tray { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 300; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: 92vw; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--cyan); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+    .pf-tray > span { color: var(--text-muted); font-size: .85rem; }
     #updatePill { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 300; padding: 8px 16px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--cyan); box-shadow: 0 6px 24px var(--cyan-glow); }
     #pdfScroll { flex: 1; overflow: auto; background: #0e1014; position: relative; }
     #pdfPages { position: relative; padding: 12px 0 40px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -1686,26 +1696,35 @@ var DupSafe = (function () {
     }
     function mb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
     // ----- folders (optional: none exist until you make one) -----
+    // pfSel is "home" (the folder cards), "none" (Unsorted) or a folder id.
     var PF_KEY = "duplicity_pdf_folders", PM_KEY = "duplicity_pdf_map";
     function pfLoad(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : d; } catch (e) { return d; } }
-    var pfFolders = pfLoad(PF_KEY, []), pfMap = pfLoad(PM_KEY, {}), pfSel = "all", pfDrag = "", pfMenu = null;
+    var pfFolders = pfLoad(PF_KEY, []), pfMap = pfLoad(PM_KEY, {}), pfSel = "home", pfDrag = "", pfMenu = null, pfTray = null;
+    var PF_ICON = '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
     if (!Array.isArray(pfFolders)) pfFolders = [];
     pfFolders = pfFolders.filter(function(f) { return f && typeof f.id === "string" && typeof f.name === "string"; }).slice(0, 100);
     if (!pfMap || Array.isArray(pfMap)) pfMap = {};
     function pfSave() { try { localStorage.setItem(PF_KEY, JSON.stringify(pfFolders)); localStorage.setItem(PM_KEY, JSON.stringify(pfMap)); } catch (e) {} }
     function pfFind(id) { return pfFolders.filter(function(f) { return f.id === id; })[0]; }
     function pfOf(m) { var f = pfMap[m.id]; return f && pfFind(f) ? f : ""; }
-    function pfIn(m, id) { return id === "all" ? true : id === "none" ? !pfOf(m) : pfOf(m) === id; }
-    function pfCount(id) { return lib.filter(function(m) { return pfIn(m, id); }).length; }
+    function pfIn(m, id) { return id === "none" ? !pfOf(m) : pfOf(m) === id; }
+    function pfBooks(id) { return lib.filter(function(m) { return pfIn(m, id); }); }
+    function pfCount(id) { return pfBooks(id).length; }
+    function pfPlural(n) { return n + " book" + (n === 1 ? "" : "s"); }
     function pfClean(raw) { return String(raw || "").replace(/\s+/g, " ").trim().slice(0, 30); }
     function pfTaken(n, except) { return pfFolders.some(function(f) { return f.id !== except && f.name.toLowerCase() === n.toLowerCase(); }); }
+    function pfView() {
+      if (!pfFolders.length) pfSel = "home";
+      else if (pfSel !== "home" && pfSel !== "none" && !pfFind(pfSel)) pfSel = "home";
+      return pfSel;
+    }
     function pfCreate(then) {
       var n = pfClean(window.prompt("Folder name (for example Fantasy or Sci-Fi):"));
       if (!n) return;
       if (pfTaken(n)) { say("You already have a folder called \"" + n + "\".", true); return; }
       var f = { id: "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: n };
       pfFolders.push(f);
-      if (then) then(f); else pfSel = f.id;
+      if (then) then(f);
       pfSave(); renderLib();
     }
     function pfRename(id) {
@@ -1718,11 +1737,10 @@ var DupSafe = (function () {
     function pfDelete(id) {
       var f = pfFind(id); if (!f) return;
       var c = pfCount(id);
-      if (!window.confirm("Delete the folder \"" + f.name + "\"?" + (c ? " Its " + c + " book" + (c === 1 ? "" : "s") + " will not be deleted, they just become unsorted." : ""))) return;
+      if (!window.confirm("Delete the folder \"" + f.name + "\"?" + (c ? " Its " + pfPlural(c) + " will not be deleted, they just become unsorted." : ""))) return;
       pfFolders = pfFolders.filter(function(x) { return x.id !== id; });
       Object.keys(pfMap).forEach(function(k) { if (pfMap[k] === id) delete pfMap[k]; });
-      if (pfSel === id) pfSel = "all";
-      pfSave(); renderLib();
+      pfSel = "home"; pfSave(); renderLib();
     }
     function pfMove(bookId, folderId) {
       if (folderId && pfFind(folderId)) pfMap[bookId] = folderId; else delete pfMap[bookId];
@@ -1740,7 +1758,7 @@ var DupSafe = (function () {
         menu.appendChild(b);
       }
       pfFolders.forEach(function(f) { item(f.name, cur === f.id, function() { pfMove(m.id, f.id); }); });
-      item("No folder", !cur, function() { pfMove(m.id, ""); });
+      item("Unsorted", !cur, function() { pfMove(m.id, ""); });
       item("New folder\u2026", false, function() { pfCreate(function(f) { pfMap[m.id] = f.id; }); });
       document.body.appendChild(menu);
       var r = btn.getBoundingClientRect();
@@ -1752,40 +1770,71 @@ var DupSafe = (function () {
     }
     document.addEventListener("click", pfCloseMenu);
     document.addEventListener("keydown", function(e) { if (e.key === "Escape") pfCloseMenu(); });
-    function renderFolders() {
+
+    // while a book is being dragged, a small tray offers every other folder as a drop target
+    function pfHideTray() { if (pfTray) { pfTray.remove(); pfTray = null; } }
+    function pfShowTray(from) {
+      pfHideTray(); if (!pfFolders.length) return;
+      var t = document.createElement("div"); t.className = "pf-tray";
+      var lbl = document.createElement("span"); lbl.textContent = "Drop on a folder:"; t.appendChild(lbl);
+      function target(label, id) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "pf-chip"; b.textContent = label;
+        b.addEventListener("dragover", function(e) { if (pfDrag) { e.preventDefault(); b.classList.add("drop"); } });
+        b.addEventListener("dragleave", function() { b.classList.remove("drop"); });
+        b.addEventListener("drop", function(e) { if (!pfDrag) return; e.preventDefault(); var bid = pfDrag; pfDrag = ""; pfHideTray(); pfMove(bid, id); });
+        t.appendChild(b);
+      }
+      pfFolders.forEach(function(f) { if (f.id !== from) target(f.name, f.id); });
+      if (from) target("Unsorted", "");
+      document.body.appendChild(t); pfTray = t;
+    }
+
+    // top strip: a "+ New folder" button when you have none; a back button and folder tools inside a folder
+    function renderFolders(view) {
       var box = g("pdfFolders"); box.textContent = "";
-      if (pfSel !== "all" && pfSel !== "none" && !pfFind(pfSel)) pfSel = "all";
-      function chip(label, id, droppable) {
-        var b = document.createElement("button"); b.type = "button"; b.className = "pf-chip" + (pfSel === id ? " on" : "");
-        b.textContent = label; b.onclick = function() { pfSel = id; renderLib(); };
-        if (droppable) {
-          b.addEventListener("dragover", function(e) { if (pfDrag) { e.preventDefault(); b.classList.add("drop"); } });
-          b.addEventListener("dragleave", function() { b.classList.remove("drop"); });
-          b.addEventListener("drop", function(e) { if (!pfDrag) return; e.preventDefault(); b.classList.remove("drop"); var bid = pfDrag; pfDrag = ""; pfMove(bid, id === "none" ? "" : id); });
-        }
-        box.appendChild(b);
-      }
       function btn(label, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.onclick = fn; box.appendChild(b); }
-      if (pfFolders.length) {
-        chip("All (" + pfCount("all") + ")", "all", false);
-        pfFolders.forEach(function(f) { chip(f.name + " (" + pfCount(f.id) + ")", f.id, true); });
-        chip("Unsorted (" + pfCount("none") + ")", "none", true);
+      if (!pfFolders.length) { btn("+ New folder", "pf-new", function() { pfCreate(); }); return; }
+      if (view === "home") return;
+      btn("\u2190 Folders", "pf-back", function() { pfSel = "home"; renderLib(); });
+      var f = pfFind(view), t = document.createElement("span"); t.className = "pf-title";
+      t.textContent = (f ? f.name : "Unsorted") + " \u00b7 " + pfPlural(pfCount(view));
+      box.appendChild(t);
+      if (f) { btn("Rename", "pf-act", function() { pfRename(f.id); }); btn("Delete folder", "pf-act", function() { pfDelete(f.id); }); }
+    }
+    // the home page: one card per folder, then Unsorted, then a "new folder" card
+    function renderHome(list) {
+      function card(name, books, fn) {
+        var c = document.createElement("div"); c.className = "pf-card"; c.tabIndex = 0; c.setAttribute("role", "button");
+        var st = document.createElement("div"); st.className = "pf-stack";
+        if (books.length) books.slice(0, 3).forEach(function(m) {
+          var d = document.createElement("div"); d.className = "pf-mini";
+          if (m.thumb) d.style.backgroundImage = "url(" + m.thumb + ")"; else d.textContent = "PDF";
+          st.appendChild(d);
+        }); else st.innerHTML = PF_ICON;
+        var info = document.createElement("div"); info.className = "pdf-info";
+        var nm = document.createElement("div"); nm.className = "pdf-name"; nm.textContent = name;
+        var sub = document.createElement("div"); sub.className = "pdf-sub"; sub.textContent = pfPlural(books.length);
+        info.appendChild(nm); info.appendChild(sub); c.appendChild(st); c.appendChild(info);
+        c.onclick = fn; c.onkeydown = function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
+        list.appendChild(c);
       }
-      btn("+ New folder", "pf-new", function() { pfCreate(); });
-      if (pfSel !== "all" && pfSel !== "none") {
-        var cur = pfSel;
-        btn("Rename", "pf-act", function() { pfRename(cur); });
-        btn("Delete folder", "pf-act", function() { pfDelete(cur); });
-      }
+      pfFolders.forEach(function(f) { card(f.name, pfBooks(f.id), function() { pfSel = f.id; renderLib(); }); });
+      card("Unsorted", pfBooks("none"), function() { pfSel = "none"; renderLib(); });
+      var add = document.createElement("div"); add.className = "pf-card pf-add"; add.tabIndex = 0; add.setAttribute("role", "button"); add.textContent = "+ New folder";
+      add.onclick = function() { pfCreate(); }; add.onkeydown = function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pfCreate(); } };
+      list.appendChild(add);
     }
     function renderLib() {
       var list = g("pdfList"); list.textContent = "";
       lib.sort(function(a, b) { return b.updated - a.updated; });
-      renderFolders();
-      if (!lib.length) { say("No PDFs yet. Add one above and it will be saved in this browser.", true); return; }
-      var shown = lib.filter(function(m) { return pfIn(m, pfSel); }), cur0 = g("pdfMsg").textContent;
-      if (cur0.indexOf("No PDFs yet") === 0 || cur0.indexOf("Nothing ") === 0) say("");
-      if (!shown.length) { say(pfSel === "none" ? "Nothing unsorted: every book is in a folder." : "Nothing in this folder yet. Drag a book onto its tab, or use Move on a book.", true); return; }
+      var view = pfView(), onHome = pfFolders.length && view === "home";
+      renderFolders(view);
+      if (!lib.length) { say("No PDFs yet. Add one above and it will be saved in this browser.", true); if (!onHome) return; }
+      var cur0 = g("pdfMsg").textContent;
+      if (lib.length && (cur0.indexOf("No PDFs yet") === 0 || cur0.indexOf("Nothing ") === 0)) say("");
+      if (onHome) { renderHome(list); return; }
+      var shown = view === "home" ? lib : lib.filter(function(m) { return pfIn(m, view); });
+      if (!shown.length) { say(view === "none" ? "Nothing unsorted: every book is in a folder." : "Nothing in this folder yet. Use Move on a book in Unsorted to put it here, or add PDFs while this folder is open.", true); return; }
       shown.forEach(function(m) {
         var card = document.createElement("div"); card.className = "pdf-card";
         var th = document.createElement("div"); th.className = "pdf-thumb";
@@ -1805,8 +1854,11 @@ var DupSafe = (function () {
           mv.onclick = function(e) { e.stopPropagation(); pfOpenMenu(mv, m); };
           acts.appendChild(mv);
           card.draggable = true;
-          card.addEventListener("dragstart", function(e) { pfDrag = m.id; try { e.dataTransfer.setData("text/plain", m.name); e.dataTransfer.effectAllowed = "move"; } catch (x) {} });
-          card.addEventListener("dragend", function() { pfDrag = ""; });
+          card.addEventListener("dragstart", function(e) {
+            pfDrag = m.id; try { e.dataTransfer.setData("text/plain", m.name); e.dataTransfer.effectAllowed = "move"; } catch (x) {}
+            var from = pfOf(m); setTimeout(function() { if (pfDrag) pfShowTray(from); }, 0);
+          });
+          card.addEventListener("dragend", function() { pfDrag = ""; pfHideTray(); });
         }
         acts.appendChild(del);
         card.appendChild(th); card.appendChild(info); card.appendChild(acts);
@@ -1843,7 +1895,7 @@ var DupSafe = (function () {
       return f.slice(0, 5).text().then(function(h) {
         if (h.indexOf("%PDF") !== 0) throw new Error("\"" + f.name + "\" isn't a valid PDF.");
         var id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        if (pfSel !== "all" && pfSel !== "none" && pfFind(pfSel)) { pfMap[id] = pfSel; pfSave(); }   // new books land in the folder you are viewing
+        if (pfSel !== "home" && pfSel !== "none" && pfFind(pfSel)) { pfMap[id] = pfSel; pfSave(); }   // new books land in the folder you have open
         var m = { id: id, name: f.name.replace(/\.pdf$/i, ""), size: f.size, added: Date.now(), updated: Date.now(), page: 1, pages: 0, zoom: 1, thumb: "" };
         return tx(["meta", "blobs"], "readwrite", function(t) { t.objectStore("blobs").put({ id: id, blob: f }); t.objectStore("meta").put(m); })
           .then(function() { return refreshLib(); }).then(function() { return probe(id, f); }).then(refreshLib);
