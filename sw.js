@@ -1,6 +1,7 @@
 // Duplicity service worker: network-first for the site's own files, so updates show up right away
 // (it also skips the browser's 10-minute GitHub Pages cache). Falls back to the saved copy when offline.
 // Game files come from other servers and are never touched here.
+// Bump this number (v3, v4 ...) whenever you change THIS file, so browsers install the new worker and clear old copies.
 const CACHE = "duplicity-shell-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png"];
 

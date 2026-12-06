@@ -498,6 +498,19 @@ var DupSafe = (function () {
     .pdf-bar { height: 5px; border-radius: 3px; background: var(--bg-elevated); overflow: hidden; }
     .pdf-bar > i { display: block; height: 100%; background: var(--cyan); }
     .pdf-del { align-self: flex-start; padding: 2px 8px; font-size: .8rem; }
+    #pdfFolders { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 6px; }
+    .pf-chip, .pf-new, .pf-act { padding: 4px 12px; font-size: .85rem; border-radius: 999px; }
+    .pf-chip.on { border-color: var(--cyan); background: var(--bg-elevated); color: var(--text-main); box-shadow: 0 0 0 1px var(--cyan); }
+    .pf-chip.drop { border-color: var(--cyan); background: var(--cyan-glow); }
+    .pf-new { opacity: .7; } .pf-new:hover { opacity: 1; }
+    .pf-act { padding: 3px 10px; font-size: .78rem; opacity: .85; }
+    .pdf-acts { display: flex; flex-direction: column; gap: 6px; align-self: flex-start; }
+    .pdf-acts button { padding: 2px 8px; font-size: .8rem; }
+    .pf-menu { position: fixed; z-index: 300; min-width: 170px; max-width: 240px; max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--bg-elevated); border: 1px solid var(--cyan); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+    .pf-item { text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pf-item:hover, .pf-item:focus-visible { background: var(--bg-surface); }
+    .pf-item.on { color: var(--cyan); }
+    #updatePill { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 300; padding: 8px 16px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--cyan); box-shadow: 0 6px 24px var(--cyan-glow); }
     #pdfScroll { flex: 1; overflow: auto; background: #0e1014; position: relative; }
     #pdfPages { position: relative; padding: 12px 0 40px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .pdf-pg { background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.5); flex: none; overflow: hidden; }
@@ -623,6 +636,7 @@ var DupSafe = (function () {
         <button id="pdfPick">Add PDFs</button>
         <input type="file" id="pdfFile" accept="application/pdf,.pdf" multiple class="pdf-hide" />
       </div>
+      <div id="pdfFolders"></div>
       <div id="pdfMsg"></div>
       <div id="pdfList"></div>
     </div>
@@ -1570,7 +1584,33 @@ var DupSafe = (function () {
 
     // ----- install / offline shell -----
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-      window.addEventListener("load", function() { navigator.serviceWorker.register("./sw.js").catch(function() {}); });
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function(reg) {
+          var hadController = !!navigator.serviceWorker.controller, offered = false;
+          function check() { try { reg.update().catch(function() {}); } catch (e) {} }
+          document.addEventListener("visibilitychange", function() { if (!document.hidden) check(); });   // when you come back to the tab
+          setInterval(check, 30 * 60 * 1000);                                                           // and every 30 minutes
+          function busy() {   // never refresh under someone who is playing, reading, listening or typing in a window
+            return !!document.querySelector("#playerOverlay.open, .modal-backdrop.open")
+              || !document.getElementById("pdfApp").classList.contains("pdf-hide")
+              || !document.getElementById("mpBar").classList.contains("mp-hide");
+          }
+          function reloadNow() {
+            // if the site is open, come back to it (not the calculator); if the calculator is showing, stay on it
+            try { if (!document.documentElement.classList.contains("locked")) sessionStorage.setItem("duplicity_resume", String(Date.now())); } catch (e) {}
+            location.reload();
+          }
+          function offer() {
+            if (offered) return; offered = true;
+            var b = document.createElement("button"); b.type = "button"; b.id = "updatePill";
+            b.textContent = "New version ready. Tap to refresh"; b.onclick = reloadNow; document.body.appendChild(b);
+          }
+          navigator.serviceWorker.addEventListener("controllerchange", function() {
+            if (!hadController) { hadController = true; return; }   // very first install: nothing to refresh
+            if (busy()) offer(); else reloadNow();
+          });
+        }).catch(function() {});
+      });
     }
   })();
   </script>
@@ -1645,12 +1685,108 @@ var DupSafe = (function () {
       return Math.floor(s / 86400) + " d ago";
     }
     function mb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+    // ----- folders (optional: none exist until you make one) -----
+    var PF_KEY = "duplicity_pdf_folders", PM_KEY = "duplicity_pdf_map";
+    function pfLoad(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : d; } catch (e) { return d; } }
+    var pfFolders = pfLoad(PF_KEY, []), pfMap = pfLoad(PM_KEY, {}), pfSel = "all", pfDrag = "", pfMenu = null;
+    if (!Array.isArray(pfFolders)) pfFolders = [];
+    pfFolders = pfFolders.filter(function(f) { return f && typeof f.id === "string" && typeof f.name === "string"; }).slice(0, 100);
+    if (!pfMap || Array.isArray(pfMap)) pfMap = {};
+    function pfSave() { try { localStorage.setItem(PF_KEY, JSON.stringify(pfFolders)); localStorage.setItem(PM_KEY, JSON.stringify(pfMap)); } catch (e) {} }
+    function pfFind(id) { return pfFolders.filter(function(f) { return f.id === id; })[0]; }
+    function pfOf(m) { var f = pfMap[m.id]; return f && pfFind(f) ? f : ""; }
+    function pfIn(m, id) { return id === "all" ? true : id === "none" ? !pfOf(m) : pfOf(m) === id; }
+    function pfCount(id) { return lib.filter(function(m) { return pfIn(m, id); }).length; }
+    function pfClean(raw) { return String(raw || "").replace(/\s+/g, " ").trim().slice(0, 30); }
+    function pfTaken(n, except) { return pfFolders.some(function(f) { return f.id !== except && f.name.toLowerCase() === n.toLowerCase(); }); }
+    function pfCreate(then) {
+      var n = pfClean(window.prompt("Folder name (for example Fantasy or Sci-Fi):"));
+      if (!n) return;
+      if (pfTaken(n)) { say("You already have a folder called \"" + n + "\".", true); return; }
+      var f = { id: "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: n };
+      pfFolders.push(f);
+      if (then) then(f); else pfSel = f.id;
+      pfSave(); renderLib();
+    }
+    function pfRename(id) {
+      var f = pfFind(id); if (!f) return;
+      var n = pfClean(window.prompt("Rename folder:", f.name));
+      if (!n || n === f.name) return;
+      if (pfTaken(n, id)) { say("You already have a folder called \"" + n + "\".", true); return; }
+      f.name = n; pfSave(); renderLib();
+    }
+    function pfDelete(id) {
+      var f = pfFind(id); if (!f) return;
+      var c = pfCount(id);
+      if (!window.confirm("Delete the folder \"" + f.name + "\"?" + (c ? " Its " + c + " book" + (c === 1 ? "" : "s") + " will not be deleted, they just become unsorted." : ""))) return;
+      pfFolders = pfFolders.filter(function(x) { return x.id !== id; });
+      Object.keys(pfMap).forEach(function(k) { if (pfMap[k] === id) delete pfMap[k]; });
+      if (pfSel === id) pfSel = "all";
+      pfSave(); renderLib();
+    }
+    function pfMove(bookId, folderId) {
+      if (folderId && pfFind(folderId)) pfMap[bookId] = folderId; else delete pfMap[bookId];
+      pfSave(); renderLib();
+    }
+    function pfCloseMenu() { if (pfMenu) { pfMenu.remove(); pfMenu = null; } }
+    function pfOpenMenu(btn, m) {
+      pfCloseMenu();
+      var menu = document.createElement("div"); menu.className = "pf-menu"; menu.setAttribute("role", "menu");
+      var cur = pfOf(m);
+      function item(label, on, fn) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "pf-item" + (on ? " on" : ""); b.setAttribute("role", "menuitem");
+        b.textContent = (on ? "\u2713 " : "") + label;
+        b.onclick = function(e) { e.stopPropagation(); pfCloseMenu(); fn(); };
+        menu.appendChild(b);
+      }
+      pfFolders.forEach(function(f) { item(f.name, cur === f.id, function() { pfMove(m.id, f.id); }); });
+      item("No folder", !cur, function() { pfMove(m.id, ""); });
+      item("New folder\u2026", false, function() { pfCreate(function(f) { pfMap[m.id] = f.id; }); });
+      document.body.appendChild(menu);
+      var r = btn.getBoundingClientRect();
+      menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8)) + "px";
+      menu.style.top = (r.bottom + 4) + "px";
+      if (r.bottom + 4 + menu.offsetHeight > window.innerHeight) menu.style.top = Math.max(8, r.top - menu.offsetHeight - 4) + "px";
+      pfMenu = menu;
+      var first = menu.querySelector("button"); if (first) first.focus();
+    }
+    document.addEventListener("click", pfCloseMenu);
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape") pfCloseMenu(); });
+    function renderFolders() {
+      var box = g("pdfFolders"); box.textContent = "";
+      if (pfSel !== "all" && pfSel !== "none" && !pfFind(pfSel)) pfSel = "all";
+      function chip(label, id, droppable) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "pf-chip" + (pfSel === id ? " on" : "");
+        b.textContent = label; b.onclick = function() { pfSel = id; renderLib(); };
+        if (droppable) {
+          b.addEventListener("dragover", function(e) { if (pfDrag) { e.preventDefault(); b.classList.add("drop"); } });
+          b.addEventListener("dragleave", function() { b.classList.remove("drop"); });
+          b.addEventListener("drop", function(e) { if (!pfDrag) return; e.preventDefault(); b.classList.remove("drop"); var bid = pfDrag; pfDrag = ""; pfMove(bid, id === "none" ? "" : id); });
+        }
+        box.appendChild(b);
+      }
+      function btn(label, cls, fn) { var b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.onclick = fn; box.appendChild(b); }
+      if (pfFolders.length) {
+        chip("All (" + pfCount("all") + ")", "all", false);
+        pfFolders.forEach(function(f) { chip(f.name + " (" + pfCount(f.id) + ")", f.id, true); });
+        chip("Unsorted (" + pfCount("none") + ")", "none", true);
+      }
+      btn("+ New folder", "pf-new", function() { pfCreate(); });
+      if (pfSel !== "all" && pfSel !== "none") {
+        var cur = pfSel;
+        btn("Rename", "pf-act", function() { pfRename(cur); });
+        btn("Delete folder", "pf-act", function() { pfDelete(cur); });
+      }
+    }
     function renderLib() {
       var list = g("pdfList"); list.textContent = "";
       lib.sort(function(a, b) { return b.updated - a.updated; });
+      renderFolders();
       if (!lib.length) { say("No PDFs yet. Add one above and it will be saved in this browser.", true); return; }
-      if (g("pdfMsg").textContent.indexOf("No PDFs yet") === 0) say("");
-      lib.forEach(function(m) {
+      var shown = lib.filter(function(m) { return pfIn(m, pfSel); }), cur0 = g("pdfMsg").textContent;
+      if (cur0.indexOf("No PDFs yet") === 0 || cur0.indexOf("Nothing ") === 0) say("");
+      if (!shown.length) { say(pfSel === "none" ? "Nothing unsorted: every book is in a folder." : "Nothing in this folder yet. Drag a book onto its tab, or use Move on a book.", true); return; }
+      shown.forEach(function(m) {
         var card = document.createElement("div"); card.className = "pdf-card";
         var th = document.createElement("div"); th.className = "pdf-thumb";
         if (m.thumb) th.style.backgroundImage = "url(" + m.thumb + ")"; else th.textContent = "PDF";
@@ -1663,7 +1799,17 @@ var DupSafe = (function () {
         info.appendChild(nm); info.appendChild(sub); info.appendChild(bar);
         var del = document.createElement("button"); del.className = "pdf-del"; del.textContent = "Delete"; del.title = "Delete this PDF";
         del.onclick = function(e) { e.stopPropagation(); if (window.confirm("Delete \"" + m.name + "\" and its saved progress?")) removeDoc(m.id); };
-        card.appendChild(th); card.appendChild(info); card.appendChild(del);
+        var acts = document.createElement("div"); acts.className = "pdf-acts";
+        if (pfFolders.length) {
+          var mv = document.createElement("button"); mv.type = "button"; mv.textContent = "Move"; mv.title = "Move to a folder";
+          mv.onclick = function(e) { e.stopPropagation(); pfOpenMenu(mv, m); };
+          acts.appendChild(mv);
+          card.draggable = true;
+          card.addEventListener("dragstart", function(e) { pfDrag = m.id; try { e.dataTransfer.setData("text/plain", m.name); e.dataTransfer.effectAllowed = "move"; } catch (x) {} });
+          card.addEventListener("dragend", function() { pfDrag = ""; });
+        }
+        acts.appendChild(del);
+        card.appendChild(th); card.appendChild(info); card.appendChild(acts);
         card.onclick = function() { openDoc(m.id); };
         list.appendChild(card);
       });
@@ -1673,6 +1819,7 @@ var DupSafe = (function () {
         .catch(function() { say("Saving is unavailable in this browser (private mode or storage blocked).", true); });
     }
     function removeDoc(id) {
+      delete pfMap[id]; pfSave();
       tx(["meta", "blobs"], "readwrite", function(t) { t.objectStore("meta").delete(id); t.objectStore("blobs").delete(id); }).then(refreshLib);
     }
     function probe(id, file) {
@@ -1696,6 +1843,7 @@ var DupSafe = (function () {
       return f.slice(0, 5).text().then(function(h) {
         if (h.indexOf("%PDF") !== 0) throw new Error("\"" + f.name + "\" isn't a valid PDF.");
         var id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        if (pfSel !== "all" && pfSel !== "none" && pfFind(pfSel)) { pfMap[id] = pfSel; pfSave(); }   // new books land in the folder you are viewing
         var m = { id: id, name: f.name.replace(/\.pdf$/i, ""), size: f.size, added: Date.now(), updated: Date.now(), page: 1, pages: 0, zoom: 1, thumb: "" };
         return tx(["meta", "blobs"], "readwrite", function(t) { t.objectStore("blobs").put({ id: id, blob: f }); t.objectStore("meta").put(m); })
           .then(function() { return refreshLib(); }).then(function() { return probe(id, f); }).then(refreshLib);
@@ -1858,7 +2006,7 @@ var DupSafe = (function () {
     g("pdfZoomIn").onclick = function() { setZoom(zoom + 0.15); };
     g("pdfZoomOut").onclick = function() { setZoom(zoom - 0.15); };
     var drop = g("pdfApp");
-    ["dragenter", "dragover"].forEach(function(ev) { drop.addEventListener(ev, function(e) { e.preventDefault(); if (!g("pdfLib").classList.contains("pdf-hide")) g("pdfDrop").classList.add("over"); }); });
+    ["dragenter", "dragover"].forEach(function(ev) { drop.addEventListener(ev, function(e) { e.preventDefault(); if (!g("pdfLib").classList.contains("pdf-hide") && e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0) g("pdfDrop").classList.add("over"); }); });
     ["dragleave", "drop"].forEach(function(ev) { drop.addEventListener(ev, function(e) { e.preventDefault(); g("pdfDrop").classList.remove("over"); }); });
     drop.addEventListener("drop", function(e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
     var rzT; window.addEventListener("resize", function() {
@@ -3042,12 +3190,12 @@ var DupSafe = (function () {
   </script>
   <script>
   // ---------- partners ----------
-  // To add a partner: copy one block, put the logo in the repo's "partners" folder, and fill in the lines.
+  // To add a partner: copy one block, put the logo in the repo's "Partners" folder (capital P: GitHub is case-sensitive), and fill in the lines.
   (function() {
     var PARTNERS = [
       {
         name: "Dominum Network",
-        logo: "partners/dominum.png",
+        logo: "Partners/dominum.png",
         theme: { bg: "#07040f", accent: "#19e6ff", accent2: "#ff2fa0" },   // matches their site: near-black, cyan glow
         url: "https://sites.google.com/view/dominumnetworkv2",
         desc: "My first partner website. They have a TON of games, some WIP proxies, and most importantly something I don't: movies, shows and anime.",
@@ -3114,7 +3262,7 @@ var DupSafe = (function () {
   // Passphrases are stored as [length, hash] so the source doesn't spell them out.
   // To change one: paste cyrb53 (below) into a browser console, run cyrb53("newword", 0)
   // with the word in lowercase, and put [word length, result] in KEYS. You can list several.
-  var KEYS = [[9, 8451017765837217]];
+  var KEYS = [[7, 1324378610113953]];
 
   var CALC_ICON = "data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2048%2048%27%3E%3Crect%20width=%2748%27%20height=%2748%27%20rx=%2710%27%20fill=%27%231c1c1e%27/%3E%3Crect%20x=%279%27%20y=%278%27%20width=%2730%27%20height=%2710%27%20rx=%272.5%27%20fill=%27%235b5b60%27/%3E%3Cg%20fill=%27%23a5a5a9%27%3E%3Crect%20x=%279%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2718%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2727%27%20y=%2723%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%279%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2718%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3Crect%20x=%2727%27%20y=%2732%27%20width=%276%27%20height=%276%27%20rx=%273%27/%3E%3C/g%3E%3Cg%20fill=%27%23ff9f0a%27%3E%3Crect%20x=%2736%27%20y=%2723%27%20width=%273%27%20height=%276%27%20rx=%271.5%27/%3E%3Crect%20x=%2736%27%20y=%2732%27%20width=%273%27%20height=%276%27%20rx=%271.5%27/%3E%3C/g%3E%3C/svg%3E";
   var SITE_ICON = "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2210%22%20fill=%22%2310131a%22/%3E%3Cg%20transform=%22translate%285%205%29%20scale%28.8%29%22%3E%3Cpath%20d=%22M8%2044C3%2038%203%2028%209%2023C8%2028%2011%2030%2013%2027C11%2020%2014%2014%2015%209C18%2013%2020%2015%2021%2019C20%2012%2021%206%2025%202C26%209%2030%2012%2031%2018C33%2014%2033%2011%2034%206C38%2011%2041%2016%2040%2024C44%2028%2044%2038%2039%2044C34%2047%2014%2047%208%2044Z%22%20fill=%22%231346d8%22/%3E%3Cpath%20d=%22M12%2043C8%2037%209%2030%2013%2027C13%2030%2015%2031%2016%2029C15%2024%2017%2020%2018%2017C20%2020%2021%2022%2022%2025C22%2019%2023%2013%2025%209C26%2015%2029%2018%2029%2023C31%2020%2031%2018%2032%2015C35%2019%2037%2023%2036%2029C39%2033%2039%2039%2035%2043C30%2045%2017%2045%2012%2043Z%22%20fill=%22%231f86ff%22/%3E%3Cpath%20d=%22M17%2043C14%2038%2016%2033%2019%2031C19%2033%2021%2034%2022%2033C21%2029%2023%2026%2024%2023C25%2027%2027%2029%2027%2032C29%2031%2029%2029%2030%2027C33%2031%2034%2038%2031%2043C28%2044.5%2020%2044.5%2017%2043Z%22%20fill=%22%236fd8ff%22/%3E%3Cpath%20d=%22M24%2032C25.5%2035%2028%2036.5%2027%2040C26.5%2042%2025%2043%2024%2043C23%2043%2021.5%2042%2021%2040C20.5%2037%2023%2035.5%2024%2032Z%22%20fill=%22%23e6fcff%22/%3E%3Cg%20fill=%22%230b1020%22%20stroke=%22%23d6f6ff%22%20stroke-width=%22.7%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M24%204.6L26.1%206.8L24%209L21.9%206.8Z%22/%3E%3Cpath%20d=%22M22.7%209H25.3V15.8H22.7Z%22/%3E%3Cpath%20d=%22M12.6%2015.6C12.6%2014.5%2014.2%2014.3%2015.8%2015.2L21.3%2015.8H26.7L32.2%2015.2C33.8%2014.3%2035.4%2014.5%2035.4%2015.6C35.4%2017.4%2033.2%2018.3%2031.5%2018.1L26.6%2019H21.4L16.5%2018.1C14.8%2018.3%2012.6%2017.4%2012.6%2015.6Z%22/%3E%3Cpath%20d=%22M21.4%2019H26.6V32.4L25.3%2031.4L25.6%2035.4L24.2%2033.4L23.2%2038L22.3%2034.4L21.4%2036Z%22/%3E%3C/g%3E%3Cpath%20d=%22M22.9%2011.3H25.1M22.9%2013.1H25.1M24%2020.5V31%22%20stroke=%22%236fd3ff%22%20stroke-width=%22.6%22%20fill=%22none%22/%3E%3C/g%3E%3C/svg%3E";
@@ -3158,6 +3306,16 @@ var DupSafe = (function () {
   // Settings > Lock: back to the calculator (a reload also stops any game or music)
   var lockBtn = document.getElementById("lockNowBtn");
   if (lockBtn) lockBtn.onclick = function () { location.reload(); };
+
+  // An automatic update refresh (see the service worker code) should not throw you back to the calculator
+  var resume = null;
+  try { resume = sessionStorage.getItem("duplicity_resume"); sessionStorage.removeItem("duplicity_resume"); } catch (e) {}
+  if (resume && Date.now() - Number(resume) < 20000) {
+    var h0 = document.getElementById("calcLock");
+    root.classList.remove("locked"); setIdentity(false); watchForRelock();
+    if (h0 && h0.parentNode) h0.parentNode.removeChild(h0);
+    return;
+  }
 
   if (!root.classList.contains("locked")) return;
   var host = document.getElementById("calcLock");
