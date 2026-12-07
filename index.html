@@ -656,7 +656,7 @@ var DupSafe = (function () {
     </div>
     <div id="fsTabs">
       <button type="button" data-tab="images" class="on">Images</button>
-      <button type="button" data-tab="audio">Audio</button>
+      <button type="button" data-tab="audio">Audio &amp; video</button>
       <button type="button" data-tab="video">Video</button>
       <button type="button" data-tab="data">Text &amp; data</button>
     </div>
@@ -676,14 +676,22 @@ var DupSafe = (function () {
       </section>
 
       <section class="fs-pane fs-hide" data-pane="audio">
-        <div class="fs-drop" id="fsAudDrop">Drop sound files (or videos, to take their sound) here, or<br><button type="button">Choose files</button><input type="file" id="fsAudFile" accept="audio/*,video/*" multiple hidden></div>
+        <div class="fs-drop" id="fsAudDrop">Drop videos or sound files here, or<br><button type="button">Choose files</button><input type="file" id="fsAudFile" accept="audio/*,video/*" multiple hidden></div>
         <div class="fs-opts">
-          <label>Sample rate <select id="fsAudRate"><option value="48000">48000 Hz</option><option value="44100">44100 Hz</option><option value="22050">22050 Hz</option><option value="16000">16000 Hz</option><option value="8000">8000 Hz</option></select></label>
-          <label><input type="checkbox" id="fsAudMono"> Mono</label>
+          <label>Convert to <select id="fsAudFmt">
+            <optgroup label="Video"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="mkv">MKV</option><option value="mov">MOV</option></optgroup>
+            <optgroup label="Audio only"><option value="mp3">MP3</option><option value="m4a">M4A (AAC)</option><option value="flac">FLAC (lossless)</option><option value="ogg">OGG (Opus)</option><option value="wav">WAV (lossless)</option></optgroup>
+          </select></label>
+          <label id="fsAudSizeRow">Size <select id="fsAudSize"><option value="0">Original</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+          <label id="fsAudQRow">Quality <select id="fsAudQ"><option value="low">Smaller file</option><option value="medium" selected>Balanced</option><option value="high">High</option><option value="veryhigh">Best</option></select></label>
+          <label id="fsAudSoundRow"><input type="checkbox" id="fsAudNoSound"> Remove the sound</label>
+          <label id="fsAudRateRow">Sample rate <select id="fsAudRate"><option value="0">Original</option><option value="48000">48000 Hz</option><option value="44100">44100 Hz</option><option value="22050">22050 Hz</option><option value="16000">16000 Hz</option><option value="8000">8000 Hz</option></select></label>
+          <label id="fsAudMonoRow"><input type="checkbox" id="fsAudMono"> Mono</label>
           <label>Trim from <input type="number" id="fsAudStart" min="0" step="0.1" placeholder="0"> s to <input type="number" id="fsAudEnd" min="0" step="0.1" placeholder="end"> s</label>
         </div>
-        <p class="fs-note">Saves as WAV (lossless, works everywhere). Which files can be opened depends on your browser.</p>
-        <div class="fs-actions"><button type="button" id="fsAudGo">Convert to WAV</button><button type="button" id="fsAudClear">Clear</button><button type="button" id="fsAudZip" class="fs-hide">Download all (.zip)</button></div>
+        <p class="fs-note">Converted on your device with your browser's own video tools, so nothing is uploaded. Which formats work depends on your browser; Chrome and Edge handle the most.</p>
+        <p class="fs-note fs-err fs-hide" id="fsAudNote"></p>
+        <div class="fs-actions"><button type="button" id="fsAudGo">Convert</button><button type="button" id="fsAudCancel" class="fs-hide">Cancel</button><button type="button" id="fsAudClear">Clear</button><button type="button" id="fsAudZip" class="fs-hide">Download all (.zip)</button></div>
         <div id="fsAudList"></div>
       </section>
 
@@ -885,7 +893,8 @@ var DupSafe = (function () {
         <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">Chat</b> uses the <a href="https://firebase.google.com/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Firebase</a> web SDK by Google (Apache-2.0).</p>
         <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">Headings</b> use the Orbitron font by Matt McInerney (SIL Open Font License 1.1), served by Google Fonts.</p>
         <h3 style="margin-top:16px">Built in</h3>
-        <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">File Studio</b> is made with features that already exist in your browser (canvas, Web Audio and Web Crypto). It uses no outside code, and your files never leave your device.</p>
+        <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">File Studio</b> converts everything on your device, and your files never leave it. Its image, text and WAV tools use features already built into your browser.</p>
+        <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5"><b style="color:var(--text-main)">Video and audio converter</b> uses <a href="https://github.com/Vanilagy/mediabunny" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Mediabunny</a> by Vanilagy and contributors (MPL-2.0), version 1.66.5. Its optional encoder add-ons are built on other people's work: <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">LAME</a> for MP3 (LGPL), <a href="https://xiph.org/flac/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">libFLAC</a> by Xiph.Org for FLAC (BSD-style), and <a href="https://ffmpeg.org/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">FFmpeg</a>'s AAC encoder for M4A and MP4 sound on browsers that can't make AAC themselves. Their exact notices are in the extension packages of the Mediabunny project.</p>
         <h3 style="margin-top:16px">Games</h3>
         <p style="color:var(--text-muted);font-size:.85rem;line-height:1.5">Games belong to their creators and publishers. Each game card shows what it is and who it came from.</p>
         <p class="chat-note" style="margin-top:12px">Tools added later get their credit here.</p>
@@ -3966,8 +3975,8 @@ var DupSafe = (function () {
           for (var i = 0; i < jobs.length; i++) {
             var j = jobs[i]; if (!j.file) continue;
             j.st.className = "fs-stat"; j.st.textContent = "Working\u2026"; await tick();
-            try { var r = await fn(j.file); ready(j, r.blob, r.name); j.st.textContent = size(j.file.size) + " \u2192 " + size(r.blob.size); }
-            catch (e) { j.st.className = "fs-stat fs-err"; j.st.textContent = (e && e.message) || "That file couldn't be converted."; }
+            try { var r = await fn(j.file, function (t) { j.st.textContent = t; }); ready(j, r.blob, r.name); j.st.textContent = size(j.file.size) + " \u2192 " + size(r.blob.size) + (r.note ? " \u00b7 " + r.note : ""); }
+            catch (e) { j.st.className = "fs-stat fs-err"; j.st.textContent = (e && e.message) || "That file couldn't be converted."; if (e && e.stop) break; }
           }
           refreshZip();
         }
@@ -4060,12 +4069,131 @@ var DupSafe = (function () {
       srcNode.buffer = ab; srcNode.connect(off.destination); srcNode.start(0, start, end - start);
       return { blob: wavBlob(await off.startRendering()), name: base(file.name) + ".wav" };
     }
-    var audList = makeList($("fsAudList"), $("fsAudZip"), "converted-audio.zip");
-    dropzone($("fsAudDrop"), $("fsAudFile"), function (files) { files.forEach(function (f) { audList.addFile(f); }); });
-    $("fsAudGo").onclick = function () {
-      var o = { rate: +$("fsAudRate").value, mono: $("fsAudMono").checked, start: parseFloat($("fsAudStart").value) || 0, end: parseFloat($("fsAudEnd").value) || 0 };
-      audList.run(function (f) { return audioConvert(f, o); });
+    // ================= audio and video converter (Mediabunny, loaded only when needed) =================
+    // Files live in vendor/mediabunny/. Anything missing is greyed out in the menu instead of breaking.
+    var ENG = "vendor/mediabunny/", MB = null, availP = null, addonDone = {}, activeConv = null, aacReady = false;
+    var FORMATS = {
+      mp4:  { label: "MP4",  cls: "Mp4OutputFormat",  ext: "mp4",  kind: "video", add: "aac", isobmff: true },
+      webm: { label: "WebM", cls: "WebMOutputFormat", ext: "webm", kind: "video" },
+      mkv:  { label: "MKV",  cls: "MkvOutputFormat",  ext: "mkv",  kind: "video" },
+      mov:  { label: "MOV",  cls: "MovOutputFormat",  ext: "mov",  kind: "video", add: "aac", isobmff: true },
+      mp3:  { label: "MP3",  cls: "Mp3OutputFormat",  ext: "mp3",  kind: "audio", add: "mp3", lossy: true, need: true },
+      m4a:  { label: "M4A",  cls: "Mp4OutputFormat",  ext: "m4a",  kind: "audio", add: "aac", lossy: true, isobmff: true },
+      flac: { label: "FLAC", cls: "FlacOutputFormat", ext: "flac", kind: "audio", add: "flac" },
+      ogg:  { label: "OGG",  cls: "OggOutputFormat",  ext: "ogg",  kind: "audio", lossy: true },
+      wav:  { label: "WAV",  kind: "audio", builtin: true }
     };
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+    function exists(url) { return fetch(url, { method: "HEAD", cache: "no-store" }).then(function (r) { return r.ok; }, function () { return false; }); }
+    function note(t) { var n = $("fsAudNote"); n.textContent = t || ""; n.classList.toggle("fs-hide", !t); }
+    function probe() {
+      if (availP) return availP;
+      availP = Promise.all([exists(ENG + "mediabunny.js"), exists(ENG + "mediabunny-aac-encoder.js"), exists(ENG + "mediabunny-mp3-encoder.js"), exists(ENG + "mediabunny-flac-encoder.js")]).then(function (r) {
+        var a = { core: r[0], aac: r[1], mp3: r[2], flac: r[3] }, sel = $("fsAudFmt"), first = !sel.getAttribute("data-set");
+        Array.prototype.forEach.call(sel.options, function (o) {
+          var f = FORMATS[o.value], off = !f.builtin && (!a.core || (f.need && !a[f.add]));
+          o.disabled = off; o.textContent = f.label + (off ? " (not installed)" : o.value === "m4a" ? " (AAC)" : o.value === "ogg" ? " (Opus)" : o.value === "flac" ? " (lossless)" : o.value === "wav" ? " (lossless)" : "");
+        });
+        if (first) { sel.value = a.core ? "mp4" : "wav"; sel.setAttribute("data-set", "1"); }
+        if (sel.options[sel.selectedIndex].disabled) sel.value = "wav";
+        note(a.core ? "" : "The video and audio engine isn't installed on this site yet, so only WAV is available here.");
+        fmtOpts(); return a;
+      });
+      return availP;
+    }
+    function fmtOpts() {
+      var f = FORMATS[$("fsAudFmt").value] || FORMATS.wav, video = f.kind === "video";
+      $("fsAudSizeRow").classList.toggle("fs-hide", !video);
+      $("fsAudSoundRow").classList.toggle("fs-hide", !video);
+      $("fsAudQRow").classList.toggle("fs-hide", !(video || f.lossy));
+      $("fsAudRateRow").classList.toggle("fs-hide", video);
+      $("fsAudMonoRow").classList.toggle("fs-hide", video);
+    }
+    $("fsAudFmt").onchange = function () { this.setAttribute("data-set", "1"); fmtOpts(); }; fmtOpts();
+    app.querySelector('#fsTabs button[data-tab="audio"]').addEventListener("click", function () { probe(); });
+    function loadScript(src) {
+      return new Promise(function (res, rej) {
+        var s = document.createElement("script"); s.src = src; s.onload = function () { res(); };
+        s.onerror = function () { rej(new Error("Couldn't load " + src.split("/").pop() + ".")); }; document.head.appendChild(s);
+      });
+    }
+    async function engine(spec) {
+      if (!MB) { await loadScript(ENG + "mediabunny.js"); MB = window.Mediabunny; if (!MB) throw new Error("The video engine didn't start."); }
+      if (spec.add && !addonDone[spec.add]) {
+        var a = await probe(), native = spec.add !== "mp3" && await MB.canEncodeAudio(spec.add);
+        if (native) addonDone[spec.add] = true;
+        else if (a[spec.add]) {
+          await loadScript(ENG + "mediabunny-" + spec.add + "-encoder.js");
+          window["Mediabunny" + cap(spec.add) + "Encoder"]["register" + cap(spec.add) + "Encoder"]();
+          addonDone[spec.add] = true;
+        } else if (spec.kind === "audio") throw new Error("Saving " + spec.label + " needs an extra file this site doesn't have yet.");
+        // for video, the add-on is a bonus: without it, sound that needs it is left out and the result says so
+      }
+      if (spec.add === "aac") aacReady = !!addonDone.aac;
+      return MB;
+    }
+    function nope(msg, stop) { var e = new Error(msg); if (stop) e.stop = true; return e; }
+    async function mediaConvert(file, o, report) {
+      var spec = FORMATS[o.fmt];
+      if (spec.builtin) return audioConvert(file, { rate: o.rate, mono: o.mono, start: o.start, end: o.end });
+      if (file.size > 4 * 1073741824) throw nope("That file is too big to convert in a browser tab.");
+      var M = await engine(spec), input = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS }), vt, at;
+      try {
+        try { vt = await input.getPrimaryVideoTrack(); at = await input.getPrimaryAudioTrack(); }
+        catch (e) { throw nope("This browser couldn't read that file. Its format may not be supported."); }
+        if (!vt && !at) throw nope("There's no picture or sound in that file that this browser can read.");
+        var q = { low: M.QUALITY_LOW, medium: M.QUALITY_MEDIUM, high: M.QUALITY_HIGH, veryhigh: M.QUALITY_VERY_HIGH }[o.q] || M.QUALITY_MEDIUM;
+        var video, audio = {};
+        if (spec.kind === "audio") { if (!at) throw nope("There's no sound in that file to save."); video = { discard: true }; }
+        else {
+          if (!vt) throw nope("That file has no picture. Pick an audio format instead.");
+          video = { bitrate: q };
+          var sw = vt.displayWidth, sh = vt.displayHeight;
+          if (o.height && sh > o.height) { video.height = o.height; video.width = Math.max(2, Math.round(sw * o.height / sh / 2) * 2); video.fit = "fill"; }
+          if (o.noSound) audio.discard = true;
+        }
+        if (spec.kind === "video" || spec.lossy) audio.bitrate = q;
+        // pick the sound codec each format is best known for (so an .m4a really holds AAC, and an MP4 plays everywhere)
+        var acodec = { mp3: "mp3", m4a: "aac", flac: "flac", ogg: "opus", webm: "opus" }[o.fmt];
+        if ((o.fmt === "mp4" || o.fmt === "mov") && aacReady) acodec = "aac";
+        if (acodec && !(spec.kind === "video" && o.noSound)) audio.codec = acodec;
+        if (spec.kind === "audio" || !o.noSound) { if (o.mono) audio.numberOfChannels = 1; if (o.rate) audio.sampleRate = o.rate; }
+        var opts = { input: input, video: video, audio: audio };
+        if (o.start || o.end > 0) {
+          var dur = o.end > 0 ? o.end : ((await input.getDurationFromMetadata()) || (await input.computeDuration()));
+          if (!(dur > (o.start || 0))) throw nope("The trim times don't leave anything.");
+          opts.trim = { start: o.start || 0, end: dur };
+        }
+        var fmt = spec.isobmff ? new M[spec.cls]({ fastStart: "in-memory" }) : new M[spec.cls]();
+        var output = new M.Output({ format: fmt, target: new M.BufferTarget() });
+        opts.output = output;
+        var conv = await M.Conversion.init(opts);
+        if (!conv.isValid) {
+          var why = conv.discardedTracks.map(function (d) { return d.reason; }).join(" ");
+          throw nope(/undecodable/.test(why) ? "This browser can't read the video or sound inside that file." : "This browser can't make " + spec.label + " from that file. Try WebM, or a different browser.");
+        }
+        var warn = "";
+        if (spec.kind === "video" && at && !o.noSound && !conv.utilizedTracks.some(function (t) { return t.type === "audio"; })) warn = "the sound couldn't be kept";
+        conv.onProgress = function (p) { report("Working\u2026 " + Math.round(p * 100) + "%"); };
+        activeConv = conv;
+        try { await conv.execute(); }
+        catch (e) { if (e && (e.name === "ConversionCanceledError" || (M.ConversionCanceledError && e instanceof M.ConversionCanceledError))) throw nope("Canceled.", true); throw e; }
+        finally { activeConv = null; }
+        var buf = output.target.buffer;
+        if (!buf || !buf.byteLength) throw nope("That didn't produce any output.");
+        return { blob: new Blob([buf], { type: spec.kind === "audio" && spec.ext === "m4a" ? "audio/mp4" : await output.getMimeType() }), name: base(file.name) + "." + spec.ext, note: warn };
+      } finally { try { input.dispose(); } catch (e) {} }
+    }
+    var audList = makeList($("fsAudList"), $("fsAudZip"), "converted-media.zip");
+    dropzone($("fsAudDrop"), $("fsAudFile"), function (files) { files.forEach(function (f) { audList.addFile(f); }); });
+    $("fsAudGo").onclick = async function () {
+      await probe();
+      var o = { fmt: $("fsAudFmt").value, q: $("fsAudQ").value, height: +$("fsAudSize").value || 0, noSound: $("fsAudNoSound").checked, rate: +$("fsAudRate").value || 0, mono: $("fsAudMono").checked, start: parseFloat($("fsAudStart").value) || 0, end: parseFloat($("fsAudEnd").value) || 0 };
+      $("fsAudGo").disabled = true; $("fsAudCancel").classList.remove("fs-hide");
+      try { await audList.run(function (f, report) { return mediaConvert(f, o, report); }); }
+      finally { $("fsAudGo").disabled = false; $("fsAudCancel").classList.add("fs-hide"); }
+    };
+    $("fsAudCancel").onclick = function () { if (activeConv) activeConv.cancel(); };
     $("fsAudClear").onclick = function () { audList.clear(); };
 
     // ================= video: grab frames, pull out the sound =================
