@@ -1,0 +1,24 @@
+Third-party files in this folder
+================================
+These are unmodified copies of files from the official Mediabunny v1.66.5 release:
+https://github.com/Vanilagy/mediabunny/releases   (source code is in the same repository)
+
+Each file's checksum (SHA-256) matches the one listed on that release page.
+
+  mediabunny.js                  (the release file "mediabunny.min.cjs", renamed so browsers load it as a script; contents unchanged)
+      36c271a0888166ea2109668d0ae83eadf1494a84bd7cd30aa06d415054e0b71f
+  mediabunny-aac-encoder.js      (AAC encoder add-on, built from FFmpeg's AAC encoder)
+      886929cfbb47467971380f7b63e9c57488b39fbecc36d2d697efba99673ab01a
+  mediabunny-mp3-encoder.js      (MP3 encoder add-on, built from LAME)
+      63776ba4a2d711144b3ba85deb3dd5db78952677c5aa0356aaf852d78e0be916
+  mediabunny-flac-encoder.js     (FLAC encoder add-on, built from libFLAC)
+      3702fece2c5133c2915156a3fa6552fe561f07faf139d16eb09076ea50d2e6ca
+
+Licenses
+- Mediabunny and the add-on wrappers: Mozilla Public License 2.0 (header kept at the top of each file).
+  https://mozilla.org/MPL/2.0/
+- The add-ons contain third-party encoders (FFmpeg, LAME, libFLAC). Their exact notices are in the
+  extension packages of the Mediabunny repository. Keep these files unmodified and keep this notice.
+
+To update: download the newer release files, check their checksums on the release page, and replace
+the files here (keep the same names). Which of these files exist decides which formats File Studio offers.
