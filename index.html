@@ -606,6 +606,7 @@ var DupSafe = (function () {
       <button id="musicBtn">Music</button>
       <button id="mgBtn">My Games</button>
       <button id="studioBtn">Studio</button>
+      <button id="imageBtn">Images</button>
       <button id="filesBtn">Files</button>
       <button id="infoBtn">Partners</button>
       <button id="settingsBtn">Settings</button>
@@ -879,6 +880,73 @@ var DupSafe = (function () {
       </div>
     </div>
   </div>
+
+  <div class="modal-backdrop" id="imageModal">
+    <div class="modal" style="max-width:720px">
+      <div class="modal-header">
+        <h2>Image Generator</h2>
+        <button onclick="closeModal('imageModal')">Close</button>
+      </div>
+      <div class="setting-group">
+        <input type="text" id="imgPrompt" placeholder="Describe your image" maxlength="300" style="width:100%">
+        <select id="imgStyle">
+          <option value="">No style</option>
+          <option>watercolor painting</option>
+          <option>cinematic photo</option>
+          <option>pixel art</option>
+        </select>
+        <button id="imgGo">Generate</button>
+        <p id="imgMsg" class="chat-note"></p>
+        <img id="imgOut" alt="" hidden style="display:block;max-width:100%;max-height:55vh;margin:auto">
+      </div>
+      <p class="chat-note">Images are made by Perchance.</p>
+    </div>
+  </div>
+
+  <script>
+  // Image generator: a hidden Perchance Image API frame sends the picture back with postMessage.
+  (function () {
+    const $ = function (id) { return document.getElementById(id); };
+    let frame = null, reqId = "", timer = 0;
+    function done(msg) {
+      clearTimeout(timer); reqId = "";
+      if (frame) { frame.remove(); frame = null; }
+      $("imgGo").disabled = false; $("imgMsg").textContent = msg;
+    }
+    window.addEventListener("message", function (e) {
+      if (e.origin !== "https://perchance.org" || !frame || e.source !== frame.contentWindow) return;
+      const d = e.data, r = d && d.api === "perchance-image-api" && d.result;
+      if (!r || r.id !== reqId) return;
+      const url = r.url || r.dataUrl;
+      if (!r.ok || !/^(https:\/\/|data:image\/)/i.test(url || "")) return done("Couldn't make that image. Try again.");
+      $("imgOut").src = url; $("imgOut").alt = $("imgPrompt").value; $("imgOut").hidden = false;
+      done("");
+    });
+    function go() {
+      const text = $("imgPrompt").value.trim();
+      if (!text || reqId) return;
+      reqId = "dup-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const style = $("imgStyle").value;
+      const q = new URLSearchParams({
+        prompt: style ? text + ", " + style : text,
+        format: "json", id: reqId, resolution: "768x768",
+        seed: String(Math.floor(Math.random() * 1e9)),
+        negativePrompt: "NSFW, nudity, sexual, gore, blood, blurry, low quality, watermark"
+      });
+      $("imgGo").disabled = true; $("imgOut").hidden = true;
+      $("imgMsg").textContent = "Generating... this can take a minute.";
+      frame = document.createElement("iframe");
+      frame.title = "Image service";
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
+      frame.style.cssText = "position:fixed;left:-9999px;width:1px;height:1px;border:0";
+      frame.src = "https://perchance.org/perchance-ai-api?" + q;
+      document.body.appendChild(frame);
+      timer = setTimeout(function () { done("No answer from the image service. Try again."); }, 120000);
+    }
+    $("imgGo").onclick = go;
+    $("imgPrompt").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+  })();
+  </script>
 
   <div class="modal-backdrop" id="creditsModal">
     <div class="modal" style="max-width:720px">
@@ -1532,6 +1600,7 @@ var DupSafe = (function () {
     document.getElementById("infoBtn").onclick = function() { openModal("infoModal"); };
     document.getElementById("footerInfoBtn").onclick = function() { openModal("infoModal"); };
     document.getElementById("settingsBtn").onclick = function() { openModal("settingsModal"); };
+    document.getElementById("imageBtn").onclick = function() { openModal("imageModal"); };
     document.getElementById("footerTermsBtn").onclick = function() { openModal("termsModal"); };
     document.getElementById("footerSettingsBtn").onclick = function() { openModal("settingsModal"); };
 
